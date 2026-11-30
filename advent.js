@@ -576,24 +576,7 @@ function applyAdventSeason() {
     if (isAdventVisible() && navBtn) navBtn.hidden = false;
     if (!isAdventSeason()) return;
 
-    const hero = document.querySelector('#slide-home .hero-content');
-    const heroBadge = document.querySelector('#slide-home .hero-badge');
-    const heroTitle = hero?.querySelector('h1');
-    const heroSubtitle = hero?.querySelector('.hero-subtitle');
-    if (heroTitle && heroSubtitle) {
-        heroTitle.innerHTML = 'Frohe<br><span class="highlight-text">Adventszeit!</span>';
-        heroSubtitle.innerHTML = 'Liebe Grüße aus Berlin von Schütts und Dietrichs.<br>Dein Fietje-Adventskalender ist da – jeden Tag ein Türchen mit einem Foto für dich.';
-        const primary = hero.querySelector('.btn-primary');
-        if (primary) {
-            primary.innerHTML = '<i class="fa-solid fa-gift"></i> Adventskalender öffnen';
-            primary.setAttribute('onclick', "window.app.switchSlide('advent')");
-        }
-    }
-    if (heroBadge) {
-        heroBadge.innerHTML = '<i class="fa-solid fa-tree"></i>';
-        heroBadge.classList.add('advent');
-    }
-
+    // Die Geburtstagsseite bleibt unverändert als Erinnerung erhalten (ausgaben.js).
     const chatIntro = document.querySelector('#slide-chat .section-header p');
     if (chatIntro) chatIntro.textContent = 'Hier kannst du einen Gruß hinterlassen. Jede Nachricht wird sofort angezeigt.';
     const chatLabel = document.querySelector('label[for="chat-message"]');

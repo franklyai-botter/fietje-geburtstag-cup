@@ -33,9 +33,11 @@ with sync_playwright() as p:
 
         # 10.12.: Türchen 1-10 offen, 11 zu
         pg.goto(BASE + "?advent=2026-12-10", wait_until="networkidle")
-        check("Adventszeit" in pg.inner_text("#slide-home h1"), f"{vp}: Dezember – Advents-Startseite")
-        pg.click("#slide-home .btn-primary"); pg.wait_for_timeout(500)
-        check(pg.locator("#slide-advent").is_visible(), f"{vp}: Hero-Button öffnet Kalender")
+        # Ausgaben-Modell (ausgaben.js, 30.11.2026): im Advent ist der Kalender die Startseite,
+        # die Geburtstagsseite bleibt unverändert als Erinnerung.
+        pg.wait_for_timeout(500)
+        check(pg.locator("#slide-advent").is_visible(), f"{vp}: Kalender ist die Startseite")
+        check("Geburtstag" in pg.inner_text("#slide-home h1"), f"{vp}: Geburtstagsseite unverändert")
         check(pg.locator(".advent-door").count() == 24, f"{vp}: 24 Türchen")
         check(pg.locator(".advent-door.locked").count() == 14, f"{vp}: 14 gesperrt am 10.12.")
         check("today" in pg.get_attribute("#advent-door-10", "class"), f"{vp}: Türchen 10 = heute")
