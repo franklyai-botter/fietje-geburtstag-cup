@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no">
     <title>Alles Gute zum 15. Geburtstag, Fietje!</title>
+    <!-- Private Familienseite: nicht in Suchmaschinen (zusätzlich X-Robots-Tag in vercel.json) -->
+    <meta name="robots" content="noindex, nofollow, noimageindex">
     <meta name="description" content="Eine interaktive Geburtstagsüberraschung für Fietje. Spiele den Fietje-Cup, entdecke die Galerie und hinterlasse einen Gruß im Chat!">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +17,9 @@
 </head>
 <body>
 
+    <!-- Weihnachts-Grafiken: advent.js fügt hier deko/deko.svg inline ein -->
+    <div id="advent-deko-sprite" class="advent-deko-sprite" aria-hidden="true"></div>
+
     <!-- Confetti Canvas -->
     <canvas id="confetti-canvas"></canvas>
 
@@ -23,12 +28,16 @@
         <div class="logo">
             <span class="logo-red">FIETJE</span><span class="logo-white">-CUP</span> <span class="badge">15</span>
         </div>
-        <nav class="main-nav">
-            <button class="nav-btn active" data-slide="home" id="btn-home"><i class="fa-solid fa-house"></i> <span>Start</span></button>
-            <button class="nav-btn" data-slide="meaning" id="btn-meaning"><i class="fa-solid fa-award"></i> <span>Name</span></button>
-            <button class="nav-btn" data-slide="gallery" id="btn-gallery"><i class="fa-solid fa-images"></i> <span>Galerie</span></button>
-            <button class="nav-btn" data-slide="games" id="btn-games"><i class="fa-solid fa-gamepad"></i> <span>Fietje-Cup</span></button>
-            <button class="nav-btn" data-slide="chat" id="btn-chat"><i class="fa-solid fa-comments"></i> <span>Chat</span></button>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="main-nav">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <nav class="main-nav" id="main-nav">
+            <button aria-label="Start" class="nav-btn active" data-slide="home" id="btn-home"><i class="fa-solid fa-house"></i> <span>Start</span></button>
+            <button aria-label="Name" class="nav-btn" data-slide="meaning" id="btn-meaning"><i class="fa-solid fa-award"></i> <span>Name</span></button>
+            <button aria-label="Galerie" class="nav-btn" data-slide="gallery" id="btn-gallery"><i class="fa-solid fa-images"></i> <span>Galerie</span></button>
+            <button aria-label="Fietje-Cup" class="nav-btn" data-slide="games" id="btn-games"><i class="fa-solid fa-gamepad"></i> <span>Fietje-Cup</span></button>
+            <button aria-label="Advent" class="nav-btn" data-slide="advent" id="btn-advent" hidden><i class="fa-solid fa-gift"></i> <span>Advent</span></button>
+            <button aria-label="Chat" class="nav-btn" data-slide="chat" id="btn-chat"><i class="fa-solid fa-comments"></i> <span>Chat</span></button>
         </nav>
     </header>
 
@@ -251,6 +260,52 @@
             </div>
         </section>
 
+        <!-- Slide: Adventskalender (sichtbar ab 1. Advent, Logik in advent.js) -->
+        <section class="slide" id="slide-advent">
+            <div class="advent-rahmen">
+                <canvas class="advent-schnee" id="advent-schnee" aria-hidden="true"></canvas>
+                <div class="advent-girlande" aria-hidden="true">
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                </div>
+                <svg class="advent-deko advent-mistel" aria-hidden="true" focusable="false"><use href="#mistelzweig"></use></svg>
+                <svg class="advent-deko advent-stechpalme" aria-hidden="true" focusable="false"><use href="#stechpalme"></use></svg>
+                <svg class="advent-deko advent-flocke f1" aria-hidden="true" focusable="false"><use href="#schneeflocke-1"></use></svg>
+                <svg class="advent-deko advent-flocke f2" aria-hidden="true" focusable="false"><use href="#schneeflocke-2"></use></svg>
+                <svg class="advent-deko advent-flocke f3" aria-hidden="true" focusable="false"><use href="#schneeflocke-3"></use></svg>
+                <svg class="advent-deko advent-flocke f4" aria-hidden="true" focusable="false"><use href="#schneeflocke-2"></use></svg>
+
+                <div class="advent-kopf">
+                    <h2 class="advent-titel">Fietjes Adventskalender</h2>
+                    <p class="advent-untertitel">24 Türchen · Dezember 2026</p>
+                    <p class="advent-status" id="advent-status">Das erste Türchen geht am 1. Dezember auf.</p>
+                </div>
+                <div class="advent-grid" id="advent-grid">
+                    <!-- 24 Türchen werden von advent.js gerendert -->
+                </div>
+
+                <div class="advent-boden" aria-hidden="true">
+                    <svg class="advent-schneehuegel" focusable="false"><use href="#schneehuegel"></use></svg>
+                    <svg class="advent-geschenk" focusable="false"><use href="#geschenk"></use></svg>
+                    <svg class="advent-weihnachtsmann" focusable="false"><use href="#weihnachtsmann-eck"></use></svg>
+                </div>
+            </div>
+
+            <!-- Derselbe Live-Chat wie auf der Chat-Seite; advent.js hängt ihn hier ein, solange der Kalender offen ist -->
+            <div class="advent-post">
+                <div class="advent-post-kopf">
+                    <svg class="advent-post-stern" aria-hidden="true" focusable="false"><use href="#stern-gold"></use></svg>
+                    <h3 class="advent-post-titel">Weihnachtspost an Fietje</h3>
+                    <p>Schreib Fietje einen Gruß in die Adventszeit. Jede Nachricht erscheint sofort.</p>
+                </div>
+                <div id="advent-chat-slot"></div>
+            </div>
+        </section>
+
         <!-- Slide 6: Chat / Gästebuch -->
         <section class="slide" id="slide-chat">
             <div class="section-header">
@@ -307,8 +362,21 @@
         <div class="lightbox-caption" id="lightbox-caption"></div>
     </div>
 
+    <!-- Adventskalender: Türchen-Inhalt -->
+    <div class="advent-modal" id="advent-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Türchen">
+        <div class="advent-modal-card">
+            <button type="button" class="advent-modal-close" id="advent-modal-close" aria-label="Schließen">&times;</button>
+            <div id="advent-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Hinweis bei verschlossenem Türchen (außerhalb der Slides, damit er am Bildschirmrand klebt) -->
+    <p class="advent-hinweis" id="advent-hinweis" role="status" aria-live="polite"></p>
+
     <!-- Scripts -->
     <script src="game.js"></script>
     <script src="app.js"></script>
+    <script src="advent.js"></script>
+    <script src="ausgaben.js"></script>
 </body>
 </html>
