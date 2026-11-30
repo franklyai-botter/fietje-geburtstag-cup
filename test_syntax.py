@@ -211,7 +211,7 @@ class FietjeWebsiteTests(unittest.TestCase):
         result = subprocess.run(["node", "-c", "advent.js"], cwd=ROOT, capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 0, result.stderr)
 
-        for element_id in ("btn-advent", "slide-advent", "advent-grid", "advent-status", "advent-modal", "advent-modal-body", "advent-modal-close"):
+        for element_id in ("btn-advent", "slide-advent", "advent-grid", "advent-status", "advent-modal", "advent-modal-body", "advent-modal-close", "advent-hinweis", "advent-schnee", "advent-deko-sprite"):
             with self.subTest(element_id=element_id):
                 self.assertIn(f'id="{element_id}"', self.html)
         self.assertIn('<script src="advent.js"></script>', self.html)
@@ -219,15 +219,69 @@ class FietjeWebsiteTests(unittest.TestCase):
         self.assertRegex(self.html, r'id="btn-advent"[^>]*\bhidden\b', "Advent-Button muss vor dem 1. Advent versteckt sein")
         self.assertRegex(self.css, r"\.nav-btn\[hidden\]\s*\{[^}]*display:\s*none")
 
-        # Raster enthält jedes Türchen 1-24 genau einmal, und jedes Türchen hat Inhalt
+        # Raster enthält jedes Türchen 1-24 genau einmal
         order = re.search(r"ADVENT_GRID_ORDER = \[([^\]]+)\]", advent_js).group(1)
         self.assertEqual(sorted(int(n) for n in order.split(",")), list(range(1, 25)))
-        for day in range(1, 25):
-            with self.subTest(day=day):
-                self.assertRegex(advent_js, rf"\n    {day}: \{{")
 
         self.assertIn("timeZone: 'Europe/Berlin'", advent_js)
         self.assertIn("ADVENT_VISIBLE_FROM = '2026-11-29'", advent_js)
+
+    def test_advent_foto_tuerchen(self):
+        # Jedes Türchen hat einen Foto-Eintrag (foto, titel, text) und einen Platzhalter, der existiert.
+        advent_js = read_text("advent.js")
+        block = advent_js[advent_js.index("const ADVENT_TUERCHEN = {"):advent_js.index("ENDE DES BLOCKS ZUM ÄNDERN")]
+        eintraege = {int(tag): foto for tag, foto in re.findall(r"\n    (\d+):\s+\{ foto: '([^']*)', titel: '[^']+', text: '[^']+'", block)}
+        self.assertEqual(sorted(eintraege), list(range(1, 25)), "Im Block ADVENT_TUERCHEN muss jedes Türchen 1-24 mit foto, titel, text stehen")
+
+        platz = advent_js[advent_js.index("const ADVENT_PLATZHALTER = {"):advent_js.index("const ADVENT_GRID_ORDER")]
+        platzhalter = {int(tag): datei for tag, datei in re.findall(r"(\d+): '(foto-\d\d\.jpg)'", platz)}
+        self.assertEqual(sorted(platzhalter), list(range(1, 25)))
+        self.assertEqual(len(set(platzhalter.values())), 24, "Jeder Platzhalter nur einmal")
+        for tag, datei in platzhalter.items():
+            with self.subTest(platzhalter=tag):
+                self.assertTrue((ROOT / "images" / datei).is_file(), f"Platzhalter images/{datei} fehlt")
+
+        # Eigene Fotos: was eingetragen ist, muss in images/advent/ liegen – und umgekehrt.
+        ordner = ROOT / "images" / "advent"
+        self.assertTrue((ordner / "LIESMICH.txt").is_file())
+        bildendungen = (".webp", ".jpg", ".jpeg", ".png")
+        eingetragen = {foto for foto in eintraege.values() if foto}
+        for foto in eingetragen:
+            with self.subTest(foto=foto):
+                self.assertRegex(foto, r"^[A-Za-z0-9._-]+\.(webp|jpg|jpeg|png)$")
+                self.assertTrue((ordner / foto).is_file(), f"In advent.js eingetragen, aber nicht in images/advent/: {foto}")
+        abgelegt = {p.name for p in ordner.iterdir() if p.suffix.lower() in bildendungen}
+        self.assertEqual(abgelegt - eingetragen, set(), "Foto liegt in images/advent/, ist aber in advent.js (Block ADVENT_TUERCHEN) nicht eingetragen")
+
+    def test_advent_gestaltung_und_chat(self):
+        advent_js = read_text("advent.js")
+        # Schmuckschrift selbst gehostet, kein neuer Abruf bei Google Fonts
+        self.assertTrue((ROOT / "fonts" / "great-vibes-latin-400-normal.woff2").is_file())
+        self.assertRegex(self.css, r"@font-face\s*\{[^}]*font-family:\s*'Great Vibes'[^}]*font-display:\s*swap[^}]*fonts/great-vibes-latin-400-normal\.woff2")
+        self.assertNotIn("Great+Vibes", self.html)
+        self.assertIn("prefers-reduced-motion", self.css)
+        self.assertIn("prefers-reduced-motion", advent_js)
+
+        # Deko-Sprite: alle benutzten Symbole sind vorhanden
+        sprite = read_text("deko/deko.svg")
+        benutzt = set(re.findall(r'<use href="#([a-z0-9-]+)"', self.html)) | set(re.findall(r"adventDeko\('([a-z0-9-]+)'", advent_js))
+        self.assertGreaterEqual(len(benutzt), 8)
+        for symbol in benutzt:
+            with self.subTest(symbol=symbol):
+                self.assertIn(f'id="{symbol}"', sprite)
+
+        # Ein Chat, eine Datenbank: der Advent-Abschnitt hat nur einen Platz für die vorhandene Chat-Fläche
+        self.assertIn('id="advent-chat-slot"', self.html)
+        self.assertIn("Weihnachtspost an Fietje", self.html)
+        for einmalig in ('id="chat-form"', 'id="chat-messages-container"', 'class="chat-layout"'):
+            with self.subTest(einmalig=einmalig):
+                self.assertEqual(self.html.count(einmalig), 1)
+        self.assertNotIn(".ref(", advent_js, "advent.js spricht die Datenbank nicht selbst an")
+
+        # Vorschaubilder: lazy und mit festen Maßen
+        for zeile in ("img.loading = 'lazy'", "img.width = 160", "img.height = 160"):
+            with self.subTest(zeile=zeile):
+                self.assertIn(zeile, advent_js)
 
     def test_private_page_is_not_indexed(self):
         # Bilder und Seite eines Kindes gehören nicht in Suchmaschinen.

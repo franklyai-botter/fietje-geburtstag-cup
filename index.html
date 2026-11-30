@@ -17,6 +17,9 @@
 </head>
 <body>
 
+    <!-- Weihnachts-Grafiken: advent.js fügt hier deko/deko.svg inline ein -->
+    <div id="advent-deko-sprite" class="advent-deko-sprite" aria-hidden="true"></div>
+
     <!-- Confetti Canvas -->
     <canvas id="confetti-canvas"></canvas>
 
@@ -259,12 +262,47 @@
 
         <!-- Slide: Adventskalender (sichtbar ab 1. Advent, Logik in advent.js) -->
         <section class="slide" id="slide-advent">
-            <div class="section-header">
-                <h2><i class="fa-solid fa-gift"></i> Fietjes Adventskalender</h2>
-                <p id="advent-status">Das erste Türchen geht am 1. Dezember auf.</p>
+            <div class="advent-rahmen">
+                <canvas class="advent-schnee" id="advent-schnee" aria-hidden="true"></canvas>
+                <div class="advent-girlande" aria-hidden="true">
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                    <svg focusable="false"><use href="#tannenzweig-girlande"></use></svg>
+                </div>
+                <svg class="advent-deko advent-mistel" aria-hidden="true" focusable="false"><use href="#mistelzweig"></use></svg>
+                <svg class="advent-deko advent-stechpalme" aria-hidden="true" focusable="false"><use href="#stechpalme"></use></svg>
+                <svg class="advent-deko advent-flocke f1" aria-hidden="true" focusable="false"><use href="#schneeflocke-1"></use></svg>
+                <svg class="advent-deko advent-flocke f2" aria-hidden="true" focusable="false"><use href="#schneeflocke-2"></use></svg>
+                <svg class="advent-deko advent-flocke f3" aria-hidden="true" focusable="false"><use href="#schneeflocke-3"></use></svg>
+                <svg class="advent-deko advent-flocke f4" aria-hidden="true" focusable="false"><use href="#schneeflocke-2"></use></svg>
+
+                <div class="advent-kopf">
+                    <h2 class="advent-titel">Fietjes Adventskalender</h2>
+                    <p class="advent-untertitel">24 Türchen · Dezember 2026</p>
+                    <p class="advent-status" id="advent-status">Das erste Türchen geht am 1. Dezember auf.</p>
+                </div>
+                <div class="advent-grid" id="advent-grid">
+                    <!-- 24 Türchen werden von advent.js gerendert -->
+                </div>
+
+                <div class="advent-boden" aria-hidden="true">
+                    <svg class="advent-schneehuegel" focusable="false"><use href="#schneehuegel"></use></svg>
+                    <svg class="advent-geschenk" focusable="false"><use href="#geschenk"></use></svg>
+                    <svg class="advent-weihnachtsmann" focusable="false"><use href="#weihnachtsmann-eck"></use></svg>
+                </div>
             </div>
-            <div class="advent-grid" id="advent-grid">
-                <!-- 24 Türchen werden von advent.js gerendert -->
+
+            <!-- Derselbe Live-Chat wie auf der Chat-Seite; advent.js hängt ihn hier ein, solange der Kalender offen ist -->
+            <div class="advent-post">
+                <div class="advent-post-kopf">
+                    <svg class="advent-post-stern" aria-hidden="true" focusable="false"><use href="#stern-gold"></use></svg>
+                    <h3 class="advent-post-titel">Weihnachtspost an Fietje</h3>
+                    <p>Schreib Fietje einen Gruß in die Adventszeit. Jede Nachricht erscheint sofort.</p>
+                </div>
+                <div id="advent-chat-slot"></div>
             </div>
         </section>
 
@@ -331,6 +369,9 @@
             <div id="advent-modal-body"></div>
         </div>
     </div>
+
+    <!-- Hinweis bei verschlossenem Türchen (außerhalb der Slides, damit er am Bildschirmrand klebt) -->
+    <p class="advent-hinweis" id="advent-hinweis" role="status" aria-live="polite"></p>
 
     <!-- Scripts -->
     <script src="game.js"></script>

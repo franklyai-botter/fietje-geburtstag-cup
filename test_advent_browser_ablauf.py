@@ -8,17 +8,28 @@ errors, fails = [], []
 def check(cond, msg):
     (print("OK  ", msg) if cond else (fails.append(msg), print("FAIL", msg)))
 
+FOTO_GELADEN = "(() => { const i = document.querySelector('.advent-modal-photo'); return !!i && i.complete && i.naturalWidth > 0; })()"
+
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for vp, w, h in (("phone", 390, 844), ("desktop", 1366, 900)):
+    for vp, w, h in (("phone", 375, 812), ("desktop", 1366, 900)):
         pg = b.new_page(viewport={"width": w, "height": h})
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.on("console", lambda m: errors.append(m.text) if m.type == "error" and "firebase" not in m.text.lower() else None)
+        fehlende = []
+        pg.on("response", lambda r: fehlende.append(r.url) if r.status == 404 else None)
 
-        # Heute (Oktober): Kalender versteckt, Startseite unverändert
-        pg.goto(BASE, wait_until="networkidle")
+        # Oktober (simuliert, unabhängig vom echten Datum): Kalender versteckt, Startseite unverändert
+        pg.goto(BASE + "?advent=2026-10-01", wait_until="networkidle")
         check(pg.locator("#btn-advent").is_hidden(), f"{vp}: Oktober – Advent-Button versteckt")
         check("15. Geburtstag" in pg.inner_text("#slide-home h1"), f"{vp}: Oktober – Geburtstags-Startseite")
+        check(pg.locator("#slide-chat .chat-layout").count() == 1, f"{vp}: Chat liegt auf der Chat-Seite")
+
+        # 1.12.: nur Türchen 1 offen
+        pg.goto(BASE + "?advent=2026-12-01", wait_until="networkidle")
+        pg.evaluate("window.app.switchSlide('advent')"); pg.wait_for_timeout(500)
+        check(pg.locator(".advent-door.locked").count() == 23, f"{vp}: 23 gesperrt am 1.12.")
+        check("today" in pg.get_attribute("#advent-door-1", "class"), f"{vp}: Türchen 1 = heute")
 
         # 10.12.: Türchen 1-10 offen, 11 zu
         pg.goto(BASE + "?advent=2026-12-10", wait_until="networkidle")
@@ -30,34 +41,68 @@ with sync_playwright() as p:
         check("today" in pg.get_attribute("#advent-door-10", "class"), f"{vp}: Türchen 10 = heute")
         overflow = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth")
         check(not overflow, f"{vp}: kein horizontaler Überlauf")
+        # Innere Container prüfen: overflow:hidden würde ein herausragendes Raster verbergen
+        passt = pg.evaluate("""(() => { const r = document.querySelector('.advent-rahmen').getBoundingClientRect();
+            return [...document.querySelectorAll('.advent-door')].every(d => { const q = d.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && q.width >= 56; }); })()""")
+        check(passt, f"{vp}: alle Türchen liegen im Rahmen und sind mindestens 56 px breit")
+        spalten = pg.evaluate("getComputedStyle(document.getElementById('advent-grid')).gridTemplateColumns.split(' ').length")
+        check(spalten == (4 if vp == "phone" else 6), f"{vp}: {spalten} Spalten")
+        check(pg.evaluate("document.fonts.check(\"40px 'Great Vibes'\")"), f"{vp}: Schrift Great Vibes geladen")
+        check(pg.evaluate("document.querySelectorAll('#advent-deko-sprite symbol').length") >= 11, f"{vp}: Deko-Sprite eingebettet")
         pg.screenshot(path=f"{OUT}/advent_{vp}_grid.png", full_page=True)
 
-        # Gesperrtes Türchen öffnet nicht
-        pg.click("#advent-door-11", force=True); pg.wait_for_timeout(300)
-        check(not pg.locator("#advent-modal.open").count(), f"{vp}: Türchen 11 bleibt zu")
+        # Chat unter dem Kalender: dieselbe Fläche, kein Duplikat
+        check(pg.locator("#advent-chat-slot .chat-layout").count() == 1 and pg.locator(".chat-layout").count() == 1, f"{vp}: Chat liegt unter dem Kalender")
+        check(pg.locator("#advent-chat-slot #chat-form").is_visible(), f"{vp}: Chat-Formular sichtbar")
+        check("Weihnachtspost" in pg.inner_text(".advent-post-titel"), f"{vp}: Titel Weihnachtspost")
 
-        # Quiz
+        # Gesperrtes Türchen öffnet nicht, zeigt aber den Hinweis
+        pg.click("#advent-door-11", force=True); pg.wait_for_timeout(400)
+        check(not pg.locator("#advent-modal.open").count(), f"{vp}: Türchen 11 bleibt zu")
+        check(pg.locator("#advent-hinweis.sichtbar").count() == 1 and "geht am 11. Dezember auf" in pg.inner_text("#advent-hinweis"), f"{vp}: Hinweis „geht am 11. Dezember auf“")
+        im_bild = pg.evaluate("(() => { const r = document.getElementById('advent-hinweis').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()")
+        check(im_bild, f"{vp}: Hinweis liegt im sichtbaren Fenster")
+
+        # Foto-Türchen mit Quiz als Zusatz
+        check(pg.locator("#advent-door-2 .advent-door-thumb").count() == 0, f"{vp}: ungeöffnetes Türchen ohne Vorschaubild")
         pg.click("#advent-door-2"); pg.wait_for_timeout(300)
         check(pg.locator("#advent-modal.open").count() == 1, f"{vp}: Türchen 2 öffnet")
+        pg.wait_for_function(FOTO_GELADEN)
+        check("images/foto-43.jpg" in pg.get_attribute(".advent-modal-photo", "src"), f"{vp}: Türchen 2 zeigt den Platzhalter")
+        check(len(pg.inner_text("#advent-modal-body figcaption").strip()) > 10, f"{vp}: Bildunterschrift vorhanden")
+        foto_vor_zusatz = pg.evaluate("document.querySelector('.advent-modal-photo').compareDocumentPosition(document.querySelector('.advent-zusatz')) & Node.DOCUMENT_POSITION_FOLLOWING")
+        check(bool(foto_vor_zusatz), f"{vp}: Zusatz steht unter dem Foto")
         pg.click(".advent-quiz-option[data-index='1']")
         check("Richtig" in pg.inner_text("#advent-quiz-result"), f"{vp}: Quiz richtig erkannt")
         pg.screenshot(path=f"{OUT}/advent_{vp}_quiz.png")
         pg.click("#advent-modal-close")
+        thumb = pg.evaluate("(() => { const i = document.querySelector('#advent-door-2 .advent-door-thumb'); return i ? [i.loading, i.getAttribute('width'), i.getAttribute('height')] : null; })()")
+        check(thumb == ["lazy", "160", "160"], f"{vp}: geöffnetes Türchen zeigt Vorschaubild (lazy, 160x160)")
 
-        # Spiel-Türchen springt ins Spiel
+        # Spiel-Türchen: Foto, darunter der Sprung ins Spiel; der Chat zieht zurück
         pg.click("#advent-door-3"); pg.wait_for_timeout(300)
+        pg.wait_for_function(FOTO_GELADEN)
         pg.click(".advent-play-btn"); pg.wait_for_timeout(600)
         check(pg.locator("#slide-cup-penalty").is_visible(), f"{vp}: Spiel-Türchen startet Elfmeter")
+        check(pg.locator("#slide-chat > .chat-layout").count() == 1, f"{vp}: Chat liegt wieder auf der Chat-Seite")
 
         # Merkt sich geöffnete Türchen
         pg.goto(BASE + "?advent=2026-12-10", wait_until="networkidle")
         check("opened" in pg.get_attribute("#advent-door-2", "class"), f"{vp}: Türchen 2 als geöffnet gemerkt")
+        check(pg.locator("#advent-door-2 .advent-door-thumb").count() == 1, f"{vp}: Vorschaubild nach Neuladen")
 
-        # Heiligabend
+        # Heiligabend: alle 24 Türchen zeigen ein Foto
         pg.goto(BASE + "?advent=alle", wait_until="networkidle")
         pg.evaluate("window.app.switchSlide('advent')"); pg.wait_for_timeout(500)
         check(pg.locator(".advent-door.locked").count() == 0, f"{vp}: alle offen")
+        if vp == "desktop":
+            for tag in range(1, 25):
+                pg.evaluate(f"window.advent.openAdventDoor({tag})")
+                pg.wait_for_function(FOTO_GELADEN)
+                pg.evaluate("window.advent.closeAdventModal()")
+            check(pg.locator(".advent-door.opened .advent-door-thumb").count() == 24, "desktop: 24 Türchen mit Foto und Vorschaubild")
         pg.click("#advent-door-24"); pg.wait_for_timeout(300)
+        check("Papey" in pg.inner_text(".advent-modal-signature"), f"{vp}: Türchen 24 mit Gruß")
         pg.screenshot(path=f"{OUT}/advent_{vp}_24.png")
 
         # Burger-Menü (nur Handy)
@@ -67,6 +112,8 @@ with sync_playwright() as p:
             check(pg.locator("#btn-advent").is_visible(), "phone: Burger-Menü zeigt Advent-Eintrag")
             pg.click("#btn-chat"); pg.wait_for_timeout(500)
             check(pg.locator("#slide-chat").is_visible() and not pg.locator("#main-nav.open").count(), "phone: Menü schließt nach Auswahl")
+            check(pg.locator("#slide-chat #chat-form").is_visible(), "phone: Chat-Seite zeigt den Chat")
+        check(not fehlende, f"{vp}: keine 404-Abrufe {fehlende}")
         pg.close()
     b.close()
 print("JS-Fehler:", errors or "keine")

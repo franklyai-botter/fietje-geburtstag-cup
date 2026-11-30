@@ -1,0 +1,24 @@
+Eigene Fotos für Fietjes Adventskalender
+========================================
+
+1. Fotos hier ablegen, je Türchen eine Datei:
+   tuer-01.jpg, tuer-02.jpg ... tuer-24.jpg   (WebP geht auch: tuer-01.webp)
+
+2. In advent.js ganz oben im Block "HIER ÄNDERN" beim passenden Tag den
+   Dateinamen eintragen und, wenn gewünscht, Titel und Text anpassen:
+
+       1:  { foto: 'tuer-01.jpg', titel: 'Willkommen!', text: '...' },
+
+3. Prüfen:  python test_syntax.py
+   Der Test meldet, wenn ein eingetragenes Foto fehlt oder wenn hier ein Foto
+   liegt, das in advent.js noch nicht eingetragen ist.
+
+Solange bei einem Tag  foto: ''  steht, zeigt das Türchen einen Platzhalter
+aus der Galerie (images/foto-XX.jpg).
+
+Warum der Eintrag in advent.js nötig ist: Die Seite ist rein statisch und kann
+nicht nachsehen, welche Dateien in diesem Ordner liegen. Ohne Eintrag müsste
+sie bei jedem Besuch auf Verdacht nach 24 Dateien fragen.
+
+Empfehlung: längste Seite höchstens 1600 Pixel, JPG oder WebP, unter 400 KB.
+Hochformat und Querformat gehen beide.
