@@ -102,11 +102,23 @@ function clearImagesFromDB() {
 // --- App-Initialisierung ---
 document.addEventListener('DOMContentLoaded', async () => {
     // 1. Navigation Event Listeners
+    const mainNav = document.getElementById('main-nav');
+    const navToggle = document.getElementById('nav-toggle');
+    if (navToggle && mainNav) {
+        navToggle.addEventListener('click', () => {
+            const open = mainNav.classList.toggle('open');
+            navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    }
+
     const navButtons = document.querySelectorAll('.nav-btn');
     navButtons.forEach(btn => {
         btn.addEventListener('click', () => {
             const slideId = btn.getAttribute('data-slide');
             switchSlide(slideId);
+            // Mobiles Menü nach Auswahl schließen
+            if (mainNav) mainNav.classList.remove('open');
+            if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
         });
     });
 

@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import subprocess
@@ -204,6 +205,39 @@ class FietjeWebsiteTests(unittest.TestCase):
         self.assertNotIn("chat-mode-indicator", self.html)
         self.assertNotIn("chat-mode-text", self.html)
         self.assertIn("if (statusBadge && statusText)", self.app_js)
+
+    def test_advent_calendar_contract(self):
+        advent_js = read_text("advent.js")
+        result = subprocess.run(["node", "-c", "advent.js"], cwd=ROOT, capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+        for element_id in ("btn-advent", "slide-advent", "advent-grid", "advent-status", "advent-modal", "advent-modal-body", "advent-modal-close"):
+            with self.subTest(element_id=element_id):
+                self.assertIn(f'id="{element_id}"', self.html)
+        self.assertIn('<script src="advent.js"></script>', self.html)
+        self.assertLess(self.html.index('src="app.js"'), self.html.index('src="advent.js"'))
+        self.assertRegex(self.html, r'id="btn-advent"[^>]*\bhidden\b', "Advent-Button muss vor dem 1. Advent versteckt sein")
+        self.assertRegex(self.css, r"\.nav-btn\[hidden\]\s*\{[^}]*display:\s*none")
+
+        # Raster enthält jedes Türchen 1-24 genau einmal, und jedes Türchen hat Inhalt
+        order = re.search(r"ADVENT_GRID_ORDER = \[([^\]]+)\]", advent_js).group(1)
+        self.assertEqual(sorted(int(n) for n in order.split(",")), list(range(1, 25)))
+        for day in range(1, 25):
+            with self.subTest(day=day):
+                self.assertRegex(advent_js, rf"\n    {day}: \{{")
+
+        self.assertIn("timeZone: 'Europe/Berlin'", advent_js)
+        self.assertIn("ADVENT_VISIBLE_FROM = '2026-11-29'", advent_js)
+
+    def test_private_page_is_not_indexed(self):
+        # Bilder und Seite eines Kindes gehören nicht in Suchmaschinen.
+        # Kein robots.txt-Disallow: Dann sähe Google das noindex nie.
+        self.assertIn('<meta name="robots" content="noindex, nofollow, noimageindex">', self.html)
+        vercel = json.loads(read_text("vercel.json"))
+        header = vercel["headers"][0]
+        self.assertEqual(header["source"], "/(.*)")
+        self.assertIn({"key": "X-Robots-Tag", "value": "noindex, nofollow, noimageindex"}, header["headers"])
+        self.assertFalse((ROOT / "robots.txt").exists())
 
     def test_optional_local_server_smoke(self):
         url = os.environ.get("FIETJE_TEST_URL", "http://127.0.0.1:8000/")
