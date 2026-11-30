@@ -54,11 +54,13 @@ const ADVENT_FOTO_ORDNER = 'images/advent/';
 // Bewusst eine feste Liste statt „probieren, ob tuer-NN.jpg existiert“: eine statische
 // Seite kann keinen Ordner auflisten, Probieren hieße fehlgeschlagene Abrufe (404) bei
 // jedem Besuch. Der Test in test_syntax.py gleicht Ordner und Liste stattdessen ab.
+// Frank, 30.11.2026: Galeriefotos kannte Fietje schon. Nur Tag 1 behält eins, ab Tag 2
+// steht die Weihnachtskarte, bis oben ein neues Foto eingetragen ist.
 const ADVENT_PLATZHALTER = {
-    1: 'foto-26.jpg', 2: 'foto-43.jpg', 3: 'foto-37.jpg', 4: 'foto-33.jpg', 5: 'foto-20.jpg', 6: 'foto-22.jpg',
-    7: 'foto-19.jpg', 8: 'foto-12.jpg', 9: 'foto-23.jpg', 10: 'foto-27.jpg', 11: 'foto-25.jpg', 12: 'foto-28.jpg',
-    13: 'foto-21.jpg', 14: 'foto-30.jpg', 15: 'foto-16.jpg', 16: 'foto-35.jpg', 17: 'foto-34.jpg', 18: 'foto-31.jpg',
-    19: 'foto-42.jpg', 20: 'foto-36.jpg', 21: 'foto-39.jpg', 22: 'foto-07.jpg', 23: 'foto-08.jpg', 24: 'foto-13.jpg'
+    1: 'foto-26.jpg', 2: 'advent/weihnachtskarte.svg', 3: 'advent/weihnachtskarte.svg', 4: 'advent/weihnachtskarte.svg', 5: 'advent/weihnachtskarte.svg', 6: 'advent/weihnachtskarte.svg',
+    7: 'advent/weihnachtskarte.svg', 8: 'advent/weihnachtskarte.svg', 9: 'advent/weihnachtskarte.svg', 10: 'advent/weihnachtskarte.svg', 11: 'advent/weihnachtskarte.svg', 12: 'advent/weihnachtskarte.svg',
+    13: 'advent/weihnachtskarte.svg', 14: 'advent/weihnachtskarte.svg', 15: 'advent/weihnachtskarte.svg', 16: 'advent/weihnachtskarte.svg', 17: 'advent/weihnachtskarte.svg', 18: 'advent/weihnachtskarte.svg',
+    19: 'advent/weihnachtskarte.svg', 20: 'advent/weihnachtskarte.svg', 21: 'advent/weihnachtskarte.svg', 22: 'advent/weihnachtskarte.svg', 23: 'advent/weihnachtskarte.svg', 24: 'advent/weihnachtskarte.svg'
 };
 
 // Feste, gemischte Reihenfolge der Türchen im Raster (wie bei einem echten Kalender)

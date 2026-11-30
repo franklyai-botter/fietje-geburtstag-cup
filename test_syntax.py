@@ -234,9 +234,13 @@ class FietjeWebsiteTests(unittest.TestCase):
         self.assertEqual(sorted(eintraege), list(range(1, 25)), "Im Block ADVENT_TUERCHEN muss jedes Türchen 1-24 mit foto, titel, text stehen")
 
         platz = advent_js[advent_js.index("const ADVENT_PLATZHALTER = {"):advent_js.index("const ADVENT_GRID_ORDER")]
-        platzhalter = {int(tag): datei for tag, datei in re.findall(r"(\d+): '(foto-\d\d\.jpg)'", platz)}
+        # Frank, 30.11.2026: Galeriefotos kannte Fietje schon. Nur Tag 1 behält eins,
+        # die Tage 2-24 zeigen die Weihnachtskarte, bis ein neues Foto eingetragen ist.
+        platzhalter = {int(tag): datei for tag, datei in re.findall(r"(\d+): '([^']+)'", platz)}
         self.assertEqual(sorted(platzhalter), list(range(1, 25)))
-        self.assertEqual(len(set(platzhalter.values())), 24, "Jeder Platzhalter nur einmal")
+        self.assertRegex(platzhalter[1], r"^foto-\d\d\.jpg$")
+        for tag in range(2, 25):
+            self.assertEqual(platzhalter[tag], "advent/weihnachtskarte.svg", f"Tag {tag}: kein altes Galeriefoto")
         for tag, datei in platzhalter.items():
             with self.subTest(platzhalter=tag):
                 self.assertTrue((ROOT / "images" / datei).is_file(), f"Platzhalter images/{datei} fehlt")
