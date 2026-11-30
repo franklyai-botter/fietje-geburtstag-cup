@@ -1360,7 +1360,7 @@ canvas {
 .advent-girlande svg {
     flex: none;
     width: 240px;
-    height: 56px;
+    height: 60px;
 }
 
 .advent-deko {
@@ -1370,24 +1370,25 @@ canvas {
 }
 
 .advent-mistel {
-    top: 18px;
-    left: 22px;
-    width: 96px;
-    height: 104px;
+    top: 14px;
+    left: 26px;
+    width: 84px;
+    height: 126px;
     transform: rotate(-6deg);
     transform-origin: 50% 0;
 }
 
 .advent-stechpalme {
-    top: 34px;
-    right: 18px;
-    width: 96px;
-    height: 77px;
+    top: 30px;
+    right: 22px;
+    width: 88px;
+    height: 88px;
     transform: rotate(14deg);
 }
 
 .advent-flocke {
     color: rgba(255, 255, 255, 0.55);
+    opacity: 0.8;
 }
 
 .advent-flocke.f1 { top: 150px; left: 14px; width: 26px; height: 26px; }
@@ -1499,21 +1500,12 @@ canvas {
 
 .advent-door-ornament {
     position: absolute;
-    top: 7px;
-    left: 7px;
-    width: 26%;
-    height: 26%;
-    opacity: 0.8;
+    inset: 5%;
+    width: 90%;
+    height: 90%;
+    opacity: 0.85;
     pointer-events: none;
     z-index: 1;
-}
-
-.advent-door-ornament.unten {
-    top: auto;
-    left: auto;
-    right: 7px;
-    bottom: 7px;
-    transform: rotate(180deg);
 }
 
 .advent-door-number {
@@ -1559,7 +1551,7 @@ canvas {
 
 .advent-door-lock {
     position: absolute;
-    bottom: 11%;
+    bottom: 15%;
     left: 50%;
     transform: translateX(-50%);
     font-size: 0.72rem;
@@ -1971,22 +1963,22 @@ canvas {
     }
 
     .advent-girlande svg {
-        width: 170px;
-        height: 40px;
+        width: 168px;
+        height: 42px;
     }
 
     .advent-mistel {
-        top: 10px;
-        left: 4px;
-        width: 54px;
-        height: 59px;
+        top: 8px;
+        left: 6px;
+        width: 44px;
+        height: 66px;
     }
 
     .advent-stechpalme {
-        top: 20px;
-        right: 2px;
-        width: 56px;
-        height: 45px;
+        top: 18px;
+        right: 4px;
+        width: 50px;
+        height: 50px;
     }
 
     .advent-flocke {
@@ -2029,19 +2021,8 @@ canvas {
         font-size: clamp(2rem, 10.5vw, 2.8rem);
     }
 
-    .advent-door-ornament {
-        top: 5px;
-        left: 5px;
-    }
-
-    .advent-door-ornament.unten {
-        right: 5px;
-        bottom: 5px;
-    }
-
     .advent-door-lock {
         font-size: 0.6rem;
-        bottom: 9%;
     }
 
     .advent-boden {

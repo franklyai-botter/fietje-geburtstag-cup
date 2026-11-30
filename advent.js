@@ -342,7 +342,6 @@ function renderAdventCalendar() {
         btn.setAttribute('aria-label', unlocked ? `Türchen ${day} öffnen` : `Türchen ${day} – geht am ${day}. Dezember auf`);
         btn.innerHTML = `
             ${adventDeko('tuer-ornament', 'advent-door-ornament')}
-            ${adventDeko('tuer-ornament', 'advent-door-ornament unten')}
             ${day === 24 ? adventDeko('stern-gold', 'advent-door-stern') : ''}
             <span class="advent-door-number">${day}</span>
             ${unlocked ? '' : '<i class="fa-solid fa-lock advent-door-lock"></i>'}
