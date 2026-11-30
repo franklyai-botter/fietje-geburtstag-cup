@@ -70,7 +70,7 @@ with sync_playwright() as p:
         pg.click("#advent-door-2"); pg.wait_for_timeout(300)
         check(pg.locator("#advent-modal.open").count() == 1, f"{vp}: Türchen 2 öffnet")
         pg.wait_for_function(FOTO_GELADEN)
-        check("images/foto-43.jpg" in pg.get_attribute(".advent-modal-photo", "src"), f"{vp}: Türchen 2 zeigt den Platzhalter")
+        check("images/advent/tuer-02.jpg" in pg.get_attribute(".advent-modal-photo", "src"), f"{vp}: Türchen 2 zeigt sein neues Foto")
         check(len(pg.inner_text("#advent-modal-body figcaption").strip()) > 10, f"{vp}: Bildunterschrift vorhanden")
         foto_vor_zusatz = pg.evaluate("document.querySelector('.advent-modal-photo').compareDocumentPosition(document.querySelector('.advent-zusatz')) & Node.DOCUMENT_POSITION_FOLLOWING")
         check(bool(foto_vor_zusatz), f"{vp}: Zusatz steht unter dem Foto")
