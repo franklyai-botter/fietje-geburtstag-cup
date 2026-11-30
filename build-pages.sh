@@ -3,9 +3,14 @@
 # (keine Tests, keine Werkzeuge). Pages-Einstellungen:
 #   Build command:          bash build-pages.sh
 #   Build output directory: dist
+# Kopiert nur, was im Branch vorhanden ist (master hat z. B. kein advent.js).
 # Cloudflare baut in einem frischen Checkout; lokal ueberschreibt cp alte Dateien.
 set -euo pipefail
 mkdir -p dist
-cp index.html app.js advent.js game.js style.css _headers dist/
-cp -r images fonts deko dist/
+for f in *.html *.js *.css _headers; do
+  [ -f "$f" ] && cp "$f" dist/
+done
+for d in images fonts deko; do
+  [ -d "$d" ] && cp -r "$d" dist/
+done
 echo "dist: $(find dist -type f | wc -l) Dateien"
