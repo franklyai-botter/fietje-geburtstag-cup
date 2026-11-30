@@ -7,4 +7,4 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -f .deploy-hook ] || { echo "Fehlt: .deploy-hook (Cloudflare > papey-und-fietey > Settings > Deploy Hooks)"; exit 1; }
-curl -s -X POST "$(head -n1 .deploy-hook)" | grep -q '"success":true' && echo "Build angestossen" || { echo "Hook fehlgeschlagen"; exit 1; }
+curl -s -X POST "$(head -n1 .deploy-hook)" | grep -Eq '"success": *true' && echo "Build angestossen" || { echo "Hook fehlgeschlagen"; exit 1; }
