@@ -4,8 +4,10 @@
 // CSS-Maske an der Scankante sichtbar macht. Pro Bild setzt das Skript nur CSS-Variablen.
 //
 // Ablauf: Ein voller Durchlauf = Foto -> Agent -> Foto. Er läuft mit dem Scrollen mit,
-// solange die Büste sichtbar ist, und im Leerlauf alle ~5 s von selbst. Gibt es mehrere
-// Fotos (.bueste-foto), kommt nach jedem vollen Durchlauf die nächste Person.
+// solange die Büste sichtbar ist, und im Leerlauf alle ~5 s von selbst. Nach jedem vollen
+// Durchlauf kommt zufällig die nächste Person und Ansicht (nie dieselbe Person zweimal
+// hintereinander). Personen, Ansichten, Agentenbilder und Visierwerte: bueste-konfig.js
+// (window.SCAN_BUESTE), muss vor diesem Skript geladen sein.
 // Mit prefers-reduced-motion läuft nichts: Foto und Agent blenden langsam über.
 (function () {
   "use strict";
@@ -126,19 +128,70 @@
   }
 
   function starte(el) {
-    var fotos = Array.prototype.slice.call(el.querySelectorAll(".bueste-foto"));
+    var K = window.SCAN_BUESTE;
+    if (!K || !K.personen || !K.personen.length) return;
+    var slots = Array.prototype.slice.call(el.querySelectorAll(".bueste-foto"));
+    var agentBild = el.querySelector(".bueste-agentbild");
     var gitter = el.querySelector(".bueste-gitter");
     var visierCanvas = el.querySelector(".bueste-visier");
-    var visier = (el.getAttribute("data-visier") || "0.5 0.42 0.2 0.21").split(/\s+/).map(Number);
     var ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var person = Math.max(0, fotos.findIndex(function (f) { return f.classList.contains("aktiv"); }));
+    var wahl = null, slot = 0, agentSchluessel = "", bereit = false, geladen = false, auftrag = 0;
     var phase = 0, modus = "ruhe", sichtbar = false, gehalten = false;
     var raf = 0, timer = 0, scrollTimer = 0, zuletzt = 0, letztesY = 0, gezeichnet = false;
 
-    function zeigePerson(n) {
-      person = ((n % fotos.length) + fotos.length) % fotos.length;
-      fotos.forEach(function (f, i) { f.classList.toggle("aktiv", i === person); });
-      if (fotos[person]) el.setAttribute("data-person", fotos[person].getAttribute("data-person") || String(person));
+    function ansichtenVon(p) { return Object.keys(p.ansichten); }
+    function zufaellig(liste) { return liste[Math.floor(Math.random() * liste.length)]; }
+
+    // Zufällige nächste Person und Ansicht; nie dieselbe Person zweimal hintereinander.
+    // Gibt es nur eine Person, wechselt wenigstens die Ansicht, wenn sie mehrere hat.
+    function waehle() {
+      var personen = K.personen;
+      if (wahl && personen.length > 1) personen = personen.filter(function (p) { return p.id !== wahl.person.id; });
+      var person = zufaellig(personen);
+      var ansichten = ansichtenVon(person);
+      if (wahl && K.personen.length === 1 && ansichten.length > 1) {
+        ansichten = ansichten.filter(function (a) { return a !== wahl.ansicht; });
+      }
+      return { person: person, ansicht: zufaellig(ansichten) };
+    }
+
+    function laden(src) {
+      return new Promise(function (fertig) {
+        var bild = new Image();
+        bild.onload = bild.onerror = function () { fertig(); };
+        bild.src = src;
+      });
+    }
+
+    function visierVon(schluessel) { return (K.agenten[schluessel] || {}).visier || [0.5, 0.42, 0.2, 0.21]; }
+
+    // Foto und Agentenbild der Wahl laden, dann erst zeigen (kein leerer Rahmen beim Wechsel).
+    // Der Agent ist beim Wechsel verdeckt (Phase 0), sein Bild kann also hart getauscht werden.
+    function zeige(neu) {
+      var nr = ++auftrag;
+      var agent = K.agenten[neu.ansicht] || K.agenten.frontal;
+      var foto = K.ordner + neu.person.ansichten[neu.ansicht];
+      var agentSrc = K.ordner + agent.bild;
+      bereit = false;
+      wahl = neu;
+      return Promise.all([laden(foto), laden(agentSrc)]).then(function () {
+        if (nr !== auftrag) return;
+        slot = 1 - slot;
+        slots[slot].src = foto;
+        slots[slot].classList.add("aktiv");
+        slots[1 - slot].classList.remove("aktiv");
+        if (agentBild.getAttribute("src") !== agentSrc) agentBild.src = agentSrc;
+        var a = agent.ausschnitt || {};
+        agentBild.style.setProperty("transform", "translate(" + (a.x || 0) + "%, " + (a.y || 0) + "%) scale(" + (a.massstab || 1) + ")");
+        if (agentSchluessel !== neu.ansicht) {
+          agentSchluessel = neu.ansicht;
+          if (gezeichnet) zeichneVisier(visierCanvas, visierVon(agentSchluessel));
+        }
+        el.setAttribute("data-person", neu.person.id);
+        el.setAttribute("data-ansicht", neu.ansicht);
+        bereit = true;
+        geladen = true;
+      });
     }
 
     // Phase 0..1 in CSS-Variablen übersetzen
@@ -161,7 +214,7 @@
 
     function zeichne() {
       var ok = zeichneGitter(gitter, 8, 7, 1);
-      ok = zeichneVisier(visierCanvas, visier) && ok;
+      ok = zeichneVisier(visierCanvas, visierVon(agentSchluessel)) && ok;
       gezeichnet = ok;
     }
 
@@ -169,14 +222,17 @@
       phase = 0;
       modus = "ruhe";
       male();
-      if (fotos.length > 1) zeigePerson(person + 1);
+      zeige(waehle());
       planeLauf(PAUSE_MS);
     }
 
     function planeLauf(ms) {
       clearTimeout(timer);
       if (!sichtbar || gehalten || ruhig) return;
-      timer = setTimeout(function () { modus = "auto"; laufe(); }, ms);
+      timer = setTimeout(function () {
+        if (!bereit) { planeLauf(300); return; } // Bilder der nächsten Wahl noch unterwegs
+        modus = "auto"; laufe();
+      }, ms);
     }
 
     function laufe() {
@@ -199,12 +255,12 @@
       // Lage der Büste im Fenster statt scrollY: gilt auch, wenn ein innerer Bereich scrollt
       var y = el.getBoundingClientRect().top, weg = Math.abs(y - letztesY);
       letztesY = y;
-      if (!sichtbar || gehalten || ruhig || !weg) return;
+      if (!sichtbar || gehalten || ruhig || !weg || !bereit) return;
       clearTimeout(timer);
       cancelAnimationFrame(raf);
       modus = "scroll";
       phase += weg / SCROLL_WEG;
-      if (phase >= 1) { phase = 0; if (fotos.length > 1) zeigePerson(person + 1); }
+      if (phase >= 1) { phase = 0; zeige(waehle()); }
       male();
       clearTimeout(scrollTimer);
       scrollTimer = setTimeout(function () {
@@ -212,14 +268,15 @@
       }, SCROLL_RUHE_MS);
     }
 
-    // Reduzierte Bewegung: Foto <-> Agent langsam überblenden, Person wechselt beim Foto
+    // Reduzierte Bewegung: Foto <-> Agent langsam überblenden, Wechsel der Person beim Foto
     function ueberblenden() {
       clearTimeout(timer);
       if (!sichtbar || gehalten) return;
       timer = setTimeout(function () {
         var zeigtAgent = el.classList.toggle("zeigt-agent");
         el.setAttribute("data-zustand", zeigtAgent ? "agent" : "foto");
-        if (!zeigtAgent && fotos.length > 1) zeigePerson(person + 1);
+        // erst wechseln, wenn der Agent ganz ausgeblendet ist
+        if (!zeigtAgent) setTimeout(function () { if (!gehalten) zeige(waehle()); }, 2600);
         ueberblenden();
       }, UEBERBLENDEN_MS);
     }
@@ -235,6 +292,7 @@
       el.classList.toggle("sichtbar", sichtbar);
       anhalten();
       if (!sichtbar) return;
+      if (!geladen && !auftrag) zeige(wahl); // Bilder erst holen, wenn die Büste in den Blick kommt
       if (!gezeichnet) zeichne();
       letztesY = el.getBoundingClientRect().top;
       if (ruhig) { ueberblenden(); return; }
@@ -242,7 +300,8 @@
     }
 
     if (ruhig) el.classList.add("ruhig");
-    zeigePerson(person);
+    wahl = waehle();
+    agentSchluessel = wahl.ansicht;
     male();
 
     var imBild = false;
@@ -264,24 +323,32 @@
       }).observe(gitter);
     }
 
-    // Für Sichtprüfung und Tests: festen Zustand zeigen bzw. wieder laufen lassen
+    // Für Sichtprüfung und Tests: festen Zustand zeigen bzw. wieder laufen lassen.
+    // halte(phase, personId, ansicht) liefert ein Promise, das nach dem Laden der Bilder erfüllt ist.
     el.scanBueste = {
-      halte: function (p, n) {
+      halte: function (p, personId, ansicht) {
         gehalten = true;
         anhalten();
         el.classList.remove("zeigt-agent");
         if (!gezeichnet) zeichne();
-        if (typeof n === "number") zeigePerson(n);
         phase = Math.max(0, Math.min(1, p));
-        if (ruhig) {
-          el.classList.toggle("zeigt-agent", phase >= HIN && phase <= ZURUECK);
-          el.setAttribute("data-zustand", el.classList.contains("zeigt-agent") ? "agent" : "foto");
-        } else {
-          male();
+        function fertig() {
+          if (ruhig) {
+            el.classList.toggle("zeigt-agent", phase >= HIN && phase <= ZURUECK);
+            el.setAttribute("data-zustand", el.classList.contains("zeigt-agent") ? "agent" : "foto");
+          } else {
+            male();
+          }
         }
+        var person = personId ? K.personen.filter(function (x) { return x.id === personId; })[0] : wahl.person;
+        var neu = { person: person, ansicht: ansicht || (personId ? ansichtenVon(person)[0] : wahl.ansicht) };
+        if (geladen && neu.person === wahl.person && neu.ansicht === wahl.ansicht) { fertig(); return Promise.resolve(); }
+        return zeige(neu).then(fertig);
       },
       weiter: function () { gehalten = false; sichtbarkeit(imBild); },
-      stand: function () { return { phase: phase, person: person, modus: modus, sichtbar: sichtbar, ruhig: ruhig }; }
+      stand: function () {
+        return { phase: phase, person: wahl.person.id, ansicht: wahl.ansicht, modus: modus, sichtbar: sichtbar, ruhig: ruhig, bereit: bereit };
+      }
     };
   }
 

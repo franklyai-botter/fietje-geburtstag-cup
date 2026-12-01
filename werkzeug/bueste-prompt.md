@@ -8,8 +8,9 @@ zurück. Skript `scan-bueste.js`, Stile im Abschnitt „Scan-Büste“ der `styl
 
 | Datei | Inhalt | Herkunft |
 |---|---|---|
-| `images/bueste/fietje.webp` | Porträt, 600 x 720 px, ohne EXIF | aus `images/advent/tuer-09.jpg`, `werkzeug/bueste-zuschnitt.py` + `bueste-zuschnitt.json` |
-| `images/bueste/weihnachts-agent.webp` | Weihnachts-KI-Agent, 600 x 720 px | **Übergangsbild**, siehe unten |
+| `images/bueste/fietje-links.webp` | Porträt, 600 x 720 px, ohne EXIF | aus `images/advent/tuer-09.jpg`, `werkzeug/bueste-zuschnitt.py` + `bueste-zuschnitt.json` |
+| `images/bueste/agent-links.webp` | Weihnachts-KI-Agent, 600 x 720 px | **Übergangsbild**, siehe unten |
+| `bueste-konfig.js` | Person, Ansicht (`links`), Agentenbild mit Visier- und Ausschnittwerten | von Hand |
 
 ## Datenschutz
 
@@ -37,7 +38,10 @@ Bild wie im for42-Kalender. Ersetzen, sobald das Guthaben aufgeladen ist:
 
 1. `python werkzeug/bueste-bild-erzeugen.py schal roh.png`
 2. Eintrag in `werkzeug/bueste-zuschnitt.json` ergänzen (Ziel
-   `images/bueste/weihnachts-agent.webp`, zwei Punkte links und rechts der Visiermitte auf
+   `images/bueste/agent-links.webp`, zwei Punkte links und rechts der Visiermitte auf
    Augenhöhe), `python werkzeug/bueste-zuschnitt.py werkzeug/bueste-zuschnitt.json`.
-3. `data-visier="cx cy rx ry"` in `index.html` an das neue Visier anpassen (Anteile von Breite
-   und Höhe); dorthin zeichnet das Skript die Eiskristalle.
+3. `visier: [cx, cy, rx, ry]` in `bueste-konfig.js` an das neue Visier anpassen (Anteile von
+   Breite und Höhe); dorthin zeichnet das Skript die Eiskristalle. Feinlage über `ausschnitt`.
+
+Ein fertig zugeschnittenes Agentenbild (600 x 720 px, WebP) kann auch direkt unter
+`images/bueste/agent-links.webp` abgelegt werden; dann nur die Werte in `bueste-konfig.js` prüfen.

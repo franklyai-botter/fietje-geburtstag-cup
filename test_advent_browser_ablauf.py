@@ -53,17 +53,19 @@ with sync_playwright() as p:
         check(pg.evaluate("document.querySelectorAll('#advent-deko-sprite symbol').length") >= 11, f"{vp}: Deko-Sprite eingebettet")
         # Scan-Büste in der Ecke (scan-bueste.js): da, im Rahmen, verdeckt kein Türchen, Hinweis sichtbar
         pg.evaluate("document.querySelector('[data-scan-bueste]').scrollIntoView({block: 'end', behavior: 'instant'})"); pg.wait_for_timeout(600)
-        bueste = pg.evaluate("""(() => { const e = document.querySelector('[data-scan-bueste]'); const b = e.getBoundingClientRect();
+        bueste = pg.evaluate("""(async () => { const e = document.querySelector('[data-scan-bueste]'); const b = e.getBoundingClientRect();
             const r = document.querySelector('.advent-rahmen').getBoundingClientRect();
             const frei = [...document.querySelectorAll('.advent-door')].every(d => { const t = d.getBoundingClientRect(); return t.bottom <= b.top || t.right <= b.left; });
-            e.scanBueste.halte(0.5);
+            await e.scanBueste.halte(0.5);
             return { imRahmen: b.left >= r.left && b.right <= r.right && b.bottom <= r.bottom, frei, breite: b.width,
                      zustand: e.getAttribute('data-zustand'), hinweis: e.querySelector('figcaption').textContent.trim(),
-                     bilder: [...e.querySelectorAll('img')].map(i => i.getAttribute('src')) }; })()""")
+                     stand: e.scanBueste.stand(), bilder: [...e.querySelectorAll('img')].map(i => i.getAttribute('src')).filter(Boolean) }; })()""")
         check(bueste["imRahmen"] and bueste["frei"], f"{vp}: Scan-Büste liegt im Rahmen und verdeckt kein Türchen")
         check(bueste["breite"] >= 100 and bueste["zustand"] == "agent" and bueste["hinweis"] == "KI-generiert", f"{vp}: Scan-Büste zeigt den Agenten, Hinweis KI-generiert")
-        pg.wait_for_function("[...document.querySelectorAll('[data-scan-bueste] img')].every(i => i.complete && i.naturalWidth === 600)")
-        check(bueste["bilder"] == ["images/bueste/fietje.webp", "images/bueste/weihnachts-agent.webp"], f"{vp}: Büstenbilder geladen (600 px breit)")
+        pg.wait_for_function("[...document.querySelectorAll('[data-scan-bueste] img[src]')].every(i => i.complete && i.naturalWidth === 600)")
+        # Personen und Ansichten stehen in bueste-konfig.js; Fietje hat nur die Ansicht links
+        check(bueste["bilder"] == ["images/bueste/fietje-links.webp", "images/bueste/agent-links.webp"], f"{vp}: Büstenbilder geladen (600 px breit)")
+        check(bueste["stand"]["person"] == "fietje" and bueste["stand"]["ansicht"] == "links", f"{vp}: Büste zeigt Fietje, Ansicht links")
         pg.evaluate("document.querySelector('[data-scan-bueste]').scanBueste.weiter(); window.scrollTo({top: 0, behavior: 'instant'})")
         pg.screenshot(path=f"{OUT}/advent_{vp}_grid.png", full_page=True)
 

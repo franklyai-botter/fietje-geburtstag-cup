@@ -293,12 +293,13 @@
                     <svg class="advent-geschenk" focusable="false"><use href="#geschenk"></use></svg>
                 </div>
 
-                <!-- Scan-Büste in der Ecke: Fietjes Foto wird zum Weihnachts-KI-Agenten und zurück (scan-bueste.js) -->
-                <figure class="bueste" data-scan-bueste data-visier="0.5 0.42 0.2 0.21">
+                <!-- Scan-Büste in der Ecke: Fietjes Foto wird zum Weihnachts-KI-Agenten und zurück (scan-bueste.js, Bilder und Visierwerte in bueste-konfig.js) -->
+                <figure class="bueste" data-scan-bueste>
                     <div class="bueste-rahmen" aria-hidden="true">
-                        <img class="bueste-foto aktiv" data-person="fietje" src="images/bueste/fietje.webp" alt="" width="600" height="720" loading="lazy" decoding="async">
+                        <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
+                        <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
                         <div class="bueste-agent">
-                            <img src="images/bueste/weihnachts-agent.webp" alt="" width="600" height="720" loading="lazy" decoding="async">
+                            <img class="bueste-agentbild" alt="" width="600" height="720" decoding="async">
                             <canvas class="bueste-visier"></canvas>
                         </div>
                         <canvas class="bueste-gitter"></canvas>
@@ -390,6 +391,7 @@
     <script src="game.js"></script>
     <script src="app.js"></script>
     <script src="advent.js"></script>
+    <script src="bueste-konfig.js" defer></script>
     <script src="scan-bueste.js" defer></script>
     <script src="ausgaben.js"></script>
 </body>
