@@ -122,13 +122,21 @@ Seed 8100, rechts Seed 8200 (je zwei Varianten erzeugt, Bogen `helme-neu.jpg`). 
 Frontansicht liegen zwei Mützen ohne Fell und ohne Schal bereit (Seeds 8300, 8301), sie werden
 nicht gezeigt, solange es kein Frontalfoto gibt.
 
-## Netz mit Eiskristallen im Kalender
+## Netz mit Eiskristallen: ganze Seite und Kalender
 
-Der frühere Schneefall im Kalenderrahmen (`advent-schnee`, `advent.js`) ist das neuronale Netz
-mit Eisblumen nach der Vorlage des for42-Kalenders (`schnee-netz.js`): sechsarmige Eiskristalle
-als Knoten, langsam fallend, dünne Frostfäden, gelegentlich ein Signal. Eisblau und Weiß,
-höchstens 70 Knoten. Pause bei verborgenem Tab und außerhalb des Kalenders, bei reduzierter
-Bewegung ausgeblendet (wie vorher).
+Solange der Kalender offen ist, liegt hinter dem ganzen Seiteninhalt das neuronale Netz mit
+Eisblumen nach der Vorlage des for42-Kalenders (`schnee-netz.js`): sechsarmige Eiskristalle als
+Knoten, langsam fallend, Frostfäden, gelegentlich ein Signal. Code: `erzeugeNetz()` in
+`advent.js`, zwei Flächen:
+
+- `#netz-hintergrund`: am Fenster fixiert, `z-index: -1` (über dem Seitengrund, hinter allem
+  anderen), bis 90 Knoten, Kristalle 0,64, Fäden bis 0,5 (fällt mit der Länge). Im Header läuft
+  es hinter der freigestellten Figur durch.
+- `#advent-schnee`: im Kalenderrahmen, der einen eigenen deckenden Grund hat; etwas zarter
+  (0,5 / 0,36, bis 70 Knoten), damit die Türchen lesbar bleiben.
+
+Eisblau und Weiß. Aus auf anderen Seiten (`body.hat-netz` fehlt), Pause bei verborgenem Tab, bei
+reduzierter Bewegung gar nicht. Das frühere Start-Konfetti entfällt im Advent (`app.js`).
 
 ## Helm auf dem Kopf: messen statt schätzen
 

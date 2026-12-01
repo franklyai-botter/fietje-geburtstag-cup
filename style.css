@@ -42,6 +42,22 @@ body {
     background-attachment: fixed;
 }
 
+/* Neuronales Netz mit Eiskristallen (advent.js): fixiert hinter dem ganzen Seiteninhalt, über dem Seitengrund.
+   Nur sichtbar, solange der Kalender offen ist (body.hat-netz); bei reduzierter Bewegung gar nicht. */
+.netz-hintergrund {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    display: none;
+}
+
+body.hat-netz .netz-hintergrund {
+    display: block;
+}
+
 /* Confetti Canvas */
 #confetti-canvas {
     position: fixed;
