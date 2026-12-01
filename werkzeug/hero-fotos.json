@@ -1,0 +1,460 @@
+{
+  "hinweis": "Konfiguration für werkzeug/hero-fotos.py. quellen: echte Fotos (nur gelesen), Messpunkte in Quellpixeln; kinnlinie in Leinwandpixeln (1600 x 1170), darunter liegt die Kragenzone. ziel: Lage des Kopfs auf der Leinwand. rechts ist die gespiegelte Linksansicht. quellen.frontal ist kein eigenes Foto: werkzeug/frontal-ableiten.py dreht den Kopf des Linksfotos über die Tiefenkarte zur Kamera (winkel in Grad).",
+  "grund": "#061419",
+  "ziel_ordner": "images/hero",
+  "breiten": [
+    1600,
+    1000,
+    640
+  ],
+  "qualitaet": 84,
+  "quellen": {
+    "links": {
+      "datei": "C:/Users/frank/Downloads/IMG_5997.jpg",
+      "ausschnitt": [
+        0,
+        45,
+        1179,
+        1225
+      ],
+      "scheitel_y": 110,
+      "kinn_y": 880,
+      "kopf_x": 540,
+      "kinnlinie": [
+        [
+          0,
+          1098
+        ],
+        [
+          340,
+          1098
+        ],
+        [
+          352,
+          1128
+        ],
+        [
+          400,
+          1092
+        ],
+        [
+          450,
+          1048
+        ],
+        [
+          500,
+          1008
+        ],
+        [
+          550,
+          974
+        ],
+        [
+          600,
+          942
+        ],
+        [
+          650,
+          925
+        ],
+        [
+          1600,
+          925
+        ]
+      ],
+      "skizze": [
+        [
+          292,
+          962
+        ],
+        [
+          610,
+          887
+        ],
+        [
+          690,
+          1000
+        ],
+        [
+          900,
+          1100
+        ],
+        [
+          960,
+          1170
+        ],
+        [
+          40,
+          1170
+        ],
+        [
+          140,
+          1085
+        ],
+        [
+          265,
+          1025
+        ]
+      ],
+      "licht": "soft natural daylight from a window on the left, sharp photo",
+      "weich": 0.0,
+      "korn": 1.5,
+      "kinnlinie_alt_unter_dem_kinn": [
+        [
+          0,
+          880
+        ],
+        [
+          210,
+          880
+        ],
+        [
+          250,
+          915
+        ],
+        [
+          300,
+          950
+        ],
+        [
+          370,
+          957
+        ],
+        [
+          450,
+          937
+        ],
+        [
+          540,
+          902
+        ],
+        [
+          590,
+          872
+        ],
+        [
+          640,
+          860
+        ],
+        [
+          1600,
+          860
+        ]
+      ],
+      "nur_in_figur": true
+    },
+    "frontal": {
+      "abgeleitet_von": "links",
+      "winkel": 22,
+      "tiefe": 330,
+      "licht": "soft natural daylight from a window on the left, sharp photo",
+      "weich": 0.0,
+      "korn": 1.5,
+      "kinnlinie": [
+        [
+          0,
+          928
+        ],
+        [
+          300,
+          928
+        ],
+        [
+          316,
+          962
+        ],
+        [
+          332,
+          996
+        ],
+        [
+          400,
+          1002
+        ],
+        [
+          450,
+          988
+        ],
+        [
+          520,
+          958
+        ],
+        [
+          575,
+          930
+        ],
+        [
+          605,
+          905
+        ],
+        [
+          640,
+          882
+        ],
+        [
+          1600,
+          882
+        ]
+      ],
+      "skizze": [
+        [
+          262,
+          936
+        ],
+        [
+          304,
+          936
+        ],
+        [
+          320,
+          968
+        ],
+        [
+          336,
+          1002
+        ],
+        [
+          400,
+          1010
+        ],
+        [
+          452,
+          996
+        ],
+        [
+          522,
+          966
+        ],
+        [
+          578,
+          938
+        ],
+        [
+          610,
+          912
+        ],
+        [
+          645,
+          890
+        ],
+        [
+          700,
+          960
+        ],
+        [
+          830,
+          1050
+        ],
+        [
+          930,
+          1170
+        ],
+        [
+          -40,
+          1170
+        ],
+        [
+          60,
+          1070
+        ],
+        [
+          225,
+          985
+        ]
+      ],
+      "ausbessern": [
+        [
+          310,
+          896,
+          374,
+          932
+        ]
+      ],
+      "ausbessern_unter": 140
+    }
+  },
+  "ziel": {
+    "links": {
+      "scheitel_y": 327,
+      "kinn_y": 921,
+      "kopf_x": 411,
+      "auge_y": 625,
+      "schulter_y": 1040,
+      "augen_dx": [
+        156,
+        9
+      ]
+    },
+    "frontal": {
+      "wie": "links",
+      "hinweis": "Keine eigene Frontansicht (Frank 01.12.2026: nur Fotos in einem Stück). Die Grundansicht zeigt das echte Foto der Linksansicht; er schaut darauf in die Kamera."
+    },
+    "rechts": {
+      "gespiegelt_von": "links",
+      "scheitel_y": 327,
+      "kinn_y": 921,
+      "kopf_x": 404,
+      "auge_y": 625,
+      "schulter_y": 1040,
+      "augen_dx": [
+        9,
+        156
+      ]
+    }
+  },
+  "exo": {
+    "links": {
+      "bild": "referenzhelm-portraet-links",
+      "ausrichtung": {
+        "dx": 0.0077,
+        "dy": 0.083,
+        "skala": 1.1794
+      }
+    },
+    "frontal": {
+      "bild": "referenzhelm-portraet-links",
+      "hinweis": "keine eigene Ansicht, siehe ziel.frontal"
+    },
+    "rechts": {
+      "bild": "referenzhelm-portraet-rechts",
+      "ausrichtung": {
+        "dx": -0.0533,
+        "dy": 0.0349,
+        "skala": 1.0614
+      }
+    }
+  },
+  "buehne": {
+    "grund": "#061419",
+    "kante": "#9fe8ff",
+    "scrollhoehe": 2.2,
+    "ki": "KI-generiert",
+    "phasen": {
+      "umVon": 0.04,
+      "umBis": 0.62
+    },
+    "netz": {
+      "farbe": "255,255,255",
+      "deckkraft": 0.4,
+      "knoten": "kristall"
+    },
+    "frei": true
+  },
+  "platz": {
+    "desktop": {
+      "x": 0.5,
+      "y": 0.54,
+      "kopf": 0.38
+    },
+    "mobil": {
+      "x": 0.5,
+      "y": 0.56,
+      "kopf": 0.185
+    }
+  },
+  "ersatz_frontal_echt": {
+    "hinweis": "Nicht verwendet. Einziges echtes Frontalfoto in brauchbarer Größe (28.12.2023), dunkel und unscharf, Blick nach unten. Zum Einsetzen: als quellen.frontal eintragen.",
+    "datei": "C:/Users/frank/Downloads/IMG_5044.HEIC",
+    "ausschnitt": [
+      1000,
+      500,
+      1935,
+      1900
+    ],
+    "scheitel_y": 735,
+    "kinn_y": 1208,
+    "kopf_x": 1658,
+    "aufbereitung": {
+      "gamma": 0.88,
+      "schaerfen": 0.5
+    },
+    "haut_band": 60
+  },
+  "kragen": {
+    "hinweis": "Gewähltes Bild aus werkzeug/elfenkragen.py (als links-kragen.png in den Arbeitsordner kopieren). Gestrickt wird nur der Stoff, der im Foto schon da ist (nur_in_figur); Kopf, Hals und Umriss bleiben das Foto.",
+    "links": "links-elfband-9101.png (Variante elfband, Seed 9101)",
+    "rechts": "gespiegelte Linksansicht",
+    "frontal": "keine eigene Ansicht"
+  },
+  "rand_links_px": 300,
+  "exo_bau": {
+    "hinweis": "Stufe exo: Helm (Referenzhelm, mit werkzeug/helm-drehen.py um 20 Grad zur Kamera gedreht, damit sein Winkel zu Fietjes Kopfhaltung passt) plus lokal gemalte Mütze (Bommel nach hinten) und Fanschal (links Union, rechts FC Bayern; werkzeug/muetze-breit.py). links_px bezieht sich auf das links um rand_links_px erweiterte Bild.",
+    "funnel": "C:/Users/frank/Projekte/funnel-for42",
+    "kopfraum_px": 270,
+    "muetzen": {
+      "links": {
+        "bild": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/helm-neu/links/bild-8100.png",
+        "helm": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/helm/links-20.png",
+        "links_px": 205,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          18,
+          26
+        ]
+      },
+      "rechts": {
+        "bild": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/helm-neu/rechts/bild-8200.png",
+        "helm": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/helm/rechts-20.png",
+        "links_px": 217,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          22,
+          30
+        ]
+      }
+    },
+    "muetzen_alt_mit_fellkragen": {
+      "links": {
+        "bild": "C:/Users/frank/Projekte/bild-lokal/ausgabe/muetze2-links-bommel-rechts/bild-1182398565.png",
+        "links_px": 307,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          16,
+          24
+        ]
+      },
+      "frontal": {
+        "bild": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/muetze/muetze-frontal/bild-7301.png",
+        "links_px": 167,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          13,
+          22
+        ]
+      },
+      "rechts": {
+        "bild": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/muetze/muetze-rechts/bild-7301.png",
+        "links_px": 176,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          17,
+          25
+        ]
+      }
+    }
+  },
+  "nicht_verwendet": {
+    "hinweis": "Abgeleitete Frontansicht (werkzeug/frontal-ableiten.py): von Frank am 01.12.2026 verworfen, Werte nur zur Dokumentation.",
+    "ziel_frontal": {
+      "scheitel_y": 327,
+      "kinn_y": 915,
+      "kopf_x": 365,
+      "auge_y": 612,
+      "schulter_y": 1040,
+      "augen_dx": [
+        95,
+        90
+      ]
+    }
+  }
+}

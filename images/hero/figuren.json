@@ -1,0 +1,171 @@
+{
+ "_hinweis": "Erzeugt von werkzeug/hero-fotos.py. Nicht von Hand ändern: Bühne und Plätze stehen in werkzeug/hero-fotos.json.",
+ "buehne": {
+  "grund": "#061419",
+  "kante": "#9fe8ff",
+  "scrollhoehe": 2.2,
+  "ki": "KI-generiert",
+  "phasen": {
+   "umVon": 0.04,
+   "umBis": 0.62
+  },
+  "netz": {
+   "farbe": "255,255,255",
+   "deckkraft": 0.4,
+   "knoten": "kristall"
+  },
+  "frei": true
+ },
+ "satz": "a",
+ "saetze": {
+  "a": {
+   "figuren": [
+    {
+     "id": "fietje",
+     "alt": "",
+     "ebene": 0,
+     "platz": {
+      "desktop": {
+       "x": 0.5,
+       "y": 0.54,
+       "kopf": 0.38
+      },
+      "mobil": {
+       "x": 0.5,
+       "y": 0.56,
+       "kopf": 0.185
+      }
+     },
+     "ansichten": {
+      "links": {
+       "foto": "fietje-links-12011920",
+       "exo": "referenzhelm-portraet-links-12011920",
+       "ausrichtung": {
+        "dx": 0.0077,
+        "dy": 0.083,
+        "skala": 1.1794,
+        "drehung": 0.0,
+        "fest": true
+       },
+       "anker": {
+        "oben": 0.2795,
+        "unten": 1.0,
+        "mx": 0.3837,
+        "x": 0.3742,
+        "y": 0.4978,
+        "b": 0.3501,
+        "kh": 0.5077,
+        "auge": 0.5342,
+        "schulter": 0.8889
+       }
+      },
+      "rechts": {
+       "foto": "fietje-rechts-12011920",
+       "exo": "referenzhelm-portraet-rechts-12011920",
+       "ausrichtung": {
+        "dx": -0.0533,
+        "dy": 0.0349,
+        "skala": 1.0614,
+        "drehung": 0.0,
+        "fest": true
+       },
+       "anker": {
+        "oben": 0.2795,
+        "unten": 1.0,
+        "mx": 0.361,
+        "x": 0.3705,
+        "y": 0.4978,
+        "b": 0.3501,
+        "kh": 0.5077,
+        "auge": 0.5342,
+        "schulter": 0.8889
+       }
+      },
+      "frontal": {
+       "foto": "fietje-links-12011920",
+       "exo": "referenzhelm-portraet-links-12011920",
+       "ausrichtung": {
+        "dx": 0.0077,
+        "dy": 0.083,
+        "skala": 1.1794,
+        "drehung": 0.0,
+        "fest": true
+       },
+       "anker": {
+        "oben": 0.2795,
+        "unten": 1.0,
+        "mx": 0.3837,
+        "x": 0.3742,
+        "y": 0.4978,
+        "b": 0.3501,
+        "kh": 0.5077,
+        "auge": 0.5342,
+        "schulter": 0.8889
+       }
+      }
+     }
+    }
+   ]
+  }
+ },
+ "bilder": {
+  "fietje-links-12011920": {
+   "b": 1900,
+   "h": 1170,
+   "breiten": [
+    1900,
+    1188,
+    760
+   ],
+   "grund": "#061419"
+  },
+  "fietje-rechts-12011920": {
+   "b": 1900,
+   "h": 1170,
+   "breiten": [
+    1900,
+    1188,
+    760
+   ],
+   "grund": "#061419"
+  },
+  "referenzhelm-portraet-links-12011920": {
+   "b": 1900,
+   "h": 1170,
+   "breiten": [
+    1900,
+    1188,
+    760
+   ],
+   "grund": "#00121b",
+   "visier": {
+    "x": 0.3579,
+    "y": 0.4983,
+    "rx": 0.0853,
+    "ry": 0.1769,
+    "mx": 0.3451,
+    "my": 0.469
+   },
+   "licht": "121,200,242"
+  },
+  "referenzhelm-portraet-rechts-12011920": {
+   "b": 1900,
+   "h": 1170,
+   "breiten": [
+    1900,
+    1188,
+    760
+   ],
+   "grund": "#00161e",
+   "visier": {
+    "x": 0.445,
+    "y": 0.5205,
+    "rx": 0.0992,
+    "ry": 0.1863,
+    "mx": 0.4616,
+    "my": 0.4809
+   },
+   "licht": "141,198,240"
+  }
+ }
+}

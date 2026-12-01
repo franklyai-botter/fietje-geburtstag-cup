@@ -124,7 +124,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // 2. Confetti initialisieren
     initConfetti();
-    triggerConfetti();
+    // Im Advent kein buntes Konfetti zum Start: über dem Kalender liegt das Netz mit Eiskristallen (Frank 01.12.2026).
+    // Zum Geburtstag und beim Öffnen eines Türchens bleibt es.
+    if (!(typeof isAdventSeason === 'function' && isAdventSeason())) triggerConfetti();
 
     // 3. Galerie initialisieren
     await initIndexedDB();

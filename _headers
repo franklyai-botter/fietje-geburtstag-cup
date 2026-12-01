@@ -2,3 +2,7 @@
   X-Robots-Tag: noindex, nofollow, noimageindex
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+# Hero-Bilder und figuren.json gehören zusammen (Anker, Ausrichtung): immer nachfragen, nie alte Bilder mit neuen Werten mischen
+/images/hero/*
+  Cache-Control: no-cache

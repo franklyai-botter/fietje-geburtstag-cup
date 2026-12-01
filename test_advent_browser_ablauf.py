@@ -24,6 +24,7 @@ with sync_playwright() as p:
         check(pg.locator("#btn-advent").is_hidden(), f"{vp}: Oktober – Advent-Button versteckt")
         check("15. Geburtstag" in pg.inner_text("#slide-home h1"), f"{vp}: Oktober – Geburtstags-Startseite")
         check(pg.locator("#slide-chat .chat-layout").count() == 1, f"{vp}: Chat liegt auf der Chat-Seite")
+        check(pg.locator("[data-hero-kopf]").is_hidden(), f"{vp}: Oktober – kein Hero-Header")
 
         # 1.12.: nur Türchen 1 offen
         pg.goto(BASE + "?advent=2026-12-01", wait_until="networkidle")
@@ -51,6 +52,32 @@ with sync_playwright() as p:
         check(spalten == (4 if vp == "phone" else 6), f"{vp}: {spalten} Spalten")
         check(pg.evaluate("document.fonts.check(\"40px 'Great Vibes'\")"), f"{vp}: Schrift Great Vibes geladen")
         check(pg.evaluate("document.querySelectorAll('#advent-deko-sprite symbol').length") >= 11, f"{vp}: Deko-Sprite eingebettet")
+        # Hero-Header (hero-kopf.js, kern/hero): volle Breite über dem Kalender, erste Bildschirmhöhe, Hinweis sichtbar.
+        pg.wait_for_function("document.querySelector('[data-hero-kopf]').heroKopf && true")
+        modus = pg.evaluate("document.querySelector('[data-hero-kopf]').heroKopf.bereit")
+        kopf = pg.evaluate("""(() => { const e = document.querySelector('[data-hero-kopf]'), pin = e.querySelector('.hero__pin').getBoundingClientRect();
+            const rahmen = document.querySelector('.advent-rahmen').getBoundingClientRect(), b = e.getBoundingClientRect();
+            return { breit: Math.abs(pin.width - document.documentElement.clientWidth) <= 1, hoch: Math.abs(pin.height - innerHeight) <= 1, oben: pin.top === 0,
+                     darunter: rahmen.top >= b.bottom - 1, strecke: b.height > innerHeight * 1.5,
+                     hinweis: e.querySelector('.hero__ki').textContent.trim(), titel: e.querySelector('.kopf-titel').textContent.trim(),
+                     bild: (e.querySelector('.hero__bild img') || {}).currentSrc || '' }; })()""")
+        check(modus in ("gl", "still"), f"{vp}: Hero-Header gestartet ({modus})")
+        check(kopf["breit"] and kopf["hoch"] and kopf["oben"], f"{vp}: Header füllt die volle Breite und die erste Bildschirmhöhe")
+        check(kopf["darunter"] and kopf["strecke"], f"{vp}: Kalender steht unter dem Header (nach der gepinnten Strecke)")
+        check(kopf["hinweis"] == "KI-generiert" and kopf["titel"] == "Fietjes Adventskalender", f"{vp}: Header mit Titel und Hinweis KI-generiert")
+        check("images/hero/fietje-" in kopf["bild"], f"{vp}: Header zeigt Fietjes Foto ({kopf['bild'].rsplit('/', 1)[-1]})")
+        if modus == "gl":
+            # Scrollen wandelt das Porträt zum Helm
+            pg.evaluate("(() => { const e = document.querySelector('.kopf-buehne'); window.scrollTo({top: (e.offsetHeight - innerHeight) * 0.8, behavior: 'instant'}); })()")
+            pg.wait_for_function("document.querySelector('[data-hero-kopf]').dataset.zustand === 'exo'", timeout=15000)
+            nach = pg.evaluate("document.querySelector('[data-hero-kopf]').dataset.fortschritt")
+            check(0.7 < float(nach) < 0.9, f"{vp}: Scrollen wandelt zum Helm (Fortschritt {nach}, Zustand exo)")
+        # Knopf „Zum Kalender“ springt hinter die Strecke: das Brett steht oben im Fenster
+        pg.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+        pg.click("[data-kopf-weiter]")
+        pg.wait_for_function("(() => { const r = document.querySelector('.advent-rahmen').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight * 0.35; })()", timeout=8000)
+        check(True, f"{vp}: „Zum Kalender“ führt zum Brett")
+        pg.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
         pg.screenshot(path=f"{OUT}/advent_{vp}_grid.png", full_page=True)
 
         # Chat unter dem Kalender: dieselbe Fläche, kein Duplikat
@@ -87,6 +114,7 @@ with sync_playwright() as p:
         pg.click(".advent-play-btn"); pg.wait_for_timeout(600)
         check(pg.locator("#slide-cup-penalty").is_visible(), f"{vp}: Spiel-Türchen startet Elfmeter")
         check(pg.locator("#slide-chat > .chat-layout").count() == 1, f"{vp}: Chat liegt wieder auf der Chat-Seite")
+        check(pg.locator("[data-hero-kopf]").is_hidden() and pg.locator("[data-hero-kopf] canvas").count() == 0, f"{vp}: Header weg, sobald der Kalender nicht offen ist")
 
         # Merkt sich geöffnete Türchen
         pg.goto(BASE + "?advent=2026-12-10", wait_until="networkidle")

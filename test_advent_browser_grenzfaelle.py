@@ -35,12 +35,15 @@ with sync_playwright() as p:
 
     # Eigenes Foto: eingetragener Dateiname wird aus images/advent/ genommen
     pg.evaluate("window.app.switchSlide('advent')"); pg.wait_for_timeout(500)
-    check(pg.evaluate("window.advent.adventFotoPfad(5)") == "images/foto-20.jpg", "ohne Eintrag: Platzhalter")
+    # Seit 30.11.2026 ist der Platzhalter ab Tag 2 die Weihnachtskarte, und Tür 5 hat ein eigenes Foto.
+    pg.evaluate("ADVENT_TUERCHEN[5].foto = ''")
+    check(pg.evaluate("window.advent.adventFotoPfad(5)") == "images/advent/weihnachtskarte.svg", "ohne Eintrag: Platzhalter")
     pg.evaluate("ADVENT_TUERCHEN[5].foto = 'tuer-05.jpg'")
     check(pg.evaluate("window.advent.adventFotoPfad(5)") == "images/advent/tuer-05.jpg", "mit Eintrag: images/advent/tuer-05.jpg")
-    # Die Datei gibt es (noch) nicht: das Sicherheitsnetz zeigt den Platzhalter statt eines kaputten Bildes
+    # Eine Datei, die es nicht gibt (Tippfehler): das Sicherheitsnetz zeigt den Platzhalter statt eines kaputten Bildes
+    pg.evaluate("ADVENT_TUERCHEN[5].foto = 'gibt-es-nicht.jpg'")
     pg.click("#advent-door-5"); pg.wait_for_function(FOTO_GELADEN)
-    check("images/foto-20.jpg" in pg.evaluate("document.querySelector('.advent-modal-photo').src"), "fehlende Datei: Platzhalter im Foto-Fenster")
+    check("images/advent/weihnachtskarte.svg" in pg.evaluate("document.querySelector('.advent-modal-photo').src"), "fehlende Datei: Platzhalter im Foto-Fenster")
     check(pg.evaluate("document.activeElement.id") == "advent-modal-close", "Fokus im Modal")
     kein_ueberlauf = pg.evaluate("(() => { const c = document.querySelector('.advent-modal-card').getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth && c.bottom <= innerHeight; })()")
     check(kein_ueberlauf, "Foto-Fenster passt in den Bildschirm")
@@ -48,7 +51,7 @@ with sync_playwright() as p:
     pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
     check(not pg.locator("#advent-modal.open").count(), "Escape schließt")
     pg.wait_for_function("(() => { const i = document.querySelector('#advent-door-5 .advent-door-thumb'); return !!i && i.complete && i.naturalWidth > 0; })()")
-    check("images/foto-20.jpg" in pg.evaluate("document.querySelector('#advent-door-5 .advent-door-thumb').src"), "fehlende Datei: Platzhalter im Vorschaubild")
+    check("images/advent/weihnachtskarte.svg" in pg.evaluate("document.querySelector('#advent-door-5 .advent-door-thumb').src"), "fehlende Datei: Platzhalter im Vorschaubild")
     pg.close()
 
     # Weniger Bewegung: kein Schneefall

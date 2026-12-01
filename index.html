@@ -13,6 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,700;0,900;1,900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
     <!-- FontAwesome für Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="kern/hero/hero.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -40,6 +41,11 @@
             <button aria-label="Chat" class="nav-btn" data-slide="chat" id="btn-chat"><i class="fa-solid fa-comments"></i> <span>Chat</span></button>
         </nav>
     </header>
+
+    <!-- Hero-Header des Adventskalenders (hero-kopf.js, kern/hero): Fietjes Porträt in voller Breite, Mausspur legt
+         den Helm mit Weihnachtsmütze frei, die Figur schaut der Maus nach, Scrollen wandelt zum Helm. Steht auf
+         Seitenebene (volle Breite) und nur, solange der Kalender offen ist. Bilder: images/hero/. -->
+    <div class="hero-kopf" data-hero-kopf hidden></div>
 
     <!-- Main Content (Slides Container) -->
     <main class="slides-container">
@@ -291,7 +297,6 @@
                 <div class="advent-boden" aria-hidden="true">
                     <svg class="advent-schneehuegel" focusable="false"><use href="#schneehuegel"></use></svg>
                     <svg class="advent-geschenk" focusable="false"><use href="#geschenk"></use></svg>
-                    <svg class="advent-weihnachtsmann" focusable="false"><use href="#weihnachtsmann-eck"></use></svg>
                 </div>
             </div>
 
@@ -377,6 +382,7 @@
     <script src="game.js"></script>
     <script src="app.js"></script>
     <script src="advent.js"></script>
+    <script type="module" src="hero-kopf.js"></script>
     <script src="ausgaben.js"></script>
 </body>
 </html>
