@@ -12,14 +12,16 @@
 // - Knopf „Zum Kalender“ springt hinter die gepinnte Strecke.
 import { createHero } from "./kern/hero/hero.js";
 
-const BILDER = "images/hero/";
+// absolute Adresse: hero.css liegt in kern/hero/, eine relative url() in den Stilen (Freistellmaske des Standbilds) würde dort gesucht
+const BILDER = new URL("images/hero/", document.baseURI).href;
 const wurzel = document.querySelector("[data-hero-kopf]");
 const seite = document.getElementById("slide-advent");
 let figuren = null, hero = null, lauf = 0;
 
 async function ladeFiguren() {
   if (figuren) return figuren;
-  const antwort = await fetch(BILDER + "figuren.json");
+  // no-cache: immer beim Server nachfragen, sonst gelten nach einem Bildtausch noch alte Anker und Ausrichtungen
+  const antwort = await fetch(BILDER + "figuren.json", { cache: "no-cache" });
   if (!antwort.ok) throw new Error("figuren.json fehlt");
   figuren = await antwort.json();
   return figuren;

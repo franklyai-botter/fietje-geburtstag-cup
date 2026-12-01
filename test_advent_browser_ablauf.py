@@ -24,6 +24,7 @@ with sync_playwright() as p:
         check(pg.locator("#btn-advent").is_hidden(), f"{vp}: Oktober – Advent-Button versteckt")
         check("15. Geburtstag" in pg.inner_text("#slide-home h1"), f"{vp}: Oktober – Geburtstags-Startseite")
         check(pg.locator("#slide-chat .chat-layout").count() == 1, f"{vp}: Chat liegt auf der Chat-Seite")
+        check(pg.locator("[data-hero-kopf]").is_hidden(), f"{vp}: Oktober – kein Hero-Header")
 
         # 1.12.: nur Türchen 1 offen
         pg.goto(BASE + "?advent=2026-12-01", wait_until="networkidle")
@@ -51,29 +52,31 @@ with sync_playwright() as p:
         check(spalten == (4 if vp == "phone" else 6), f"{vp}: {spalten} Spalten")
         check(pg.evaluate("document.fonts.check(\"40px 'Great Vibes'\")"), f"{vp}: Schrift Great Vibes geladen")
         check(pg.evaluate("document.querySelectorAll('#advent-deko-sprite symbol').length") >= 11, f"{vp}: Deko-Sprite eingebettet")
-        # Scan-Büste (scan-bueste.js): freistehend, am Fenster fixiert, verdeckt kein Türchen, Hinweis sichtbar.
-        # Mit freiem Rand (Desktop) steht sie dauerhaft daneben; ohne Rand (Handy) ist sie in Ruhe hinausgeglitten.
-        pg.evaluate("window.scrollTo({top: 300, behavior: 'instant'})"); pg.wait_for_timeout(1800)
-        bueste = pg.evaluate("""(async () => { const e = document.querySelector('[data-scan-bueste]'); const b = e.getBoundingClientRect();
-            const frei = [...document.querySelectorAll('.advent-door')].every(d => { const t = d.getBoundingClientRect(); return t.bottom <= b.top || t.right <= b.left || b.left >= innerWidth; });
-            const gast = e.scanBueste.stand().gast, draussen = b.left >= innerWidth - 1;
-            await e.scanBueste.halte(0.5);
-            return { fixiert: getComputedStyle(e).position === 'fixed', frei, gast, draussen, breite: b.width,
-                     ohneRahmen: getComputedStyle(e.querySelector('.bueste-figur')).borderTopWidth === '0px',
-                     zustand: e.getAttribute('data-zustand'), hinweis: e.querySelector('figcaption').textContent.trim(),
-                     stand: e.scanBueste.stand(), bilder: [...e.querySelectorAll('img')].map(i => i.getAttribute('src')).filter(Boolean) }; })()""")
-        check(bueste["fixiert"] and bueste["frei"] and bueste["ohneRahmen"], f"{vp}: Scan-Büste steht frei am Fensterrand und verdeckt kein Türchen")
-        check(bueste["gast"] == (vp == "phone") and bueste["draussen"] == (vp == "phone"), f"{vp}: Büste {'in Ruhe hinausgeglitten' if vp == 'phone' else 'im freien Rand'}")
-        check(bueste["breite"] >= 108 and bueste["zustand"] == "agent" and bueste["hinweis"] == "KI-generiert", f"{vp}: Scan-Büste zeigt den Agenten, Hinweis KI-generiert")
-        pg.wait_for_function("[...document.querySelectorAll('[data-scan-bueste] img[src]')].every(i => i.complete && i.naturalWidth === 600)")
-        # Personen und Ansichten stehen in bueste-konfig.js; Fietje hat nur die Ansicht links
-        check(bueste["bilder"] == ["images/bueste/fietje-links.webp", "images/bueste/agent-links.webp"], f"{vp}: Büstenbilder geladen (600 px breit)")
-        check(bueste["stand"]["person"] == "fietje" and bueste["stand"]["ansicht"] == "links", f"{vp}: Büste zeigt Fietje, Ansicht links")
-        # Scrollen schiebt den Scan weiter
-        pg.evaluate("document.querySelector('[data-scan-bueste]').scanBueste.halte(0).then(() => document.querySelector('[data-scan-bueste]').scanBueste.weiter())"); pg.wait_for_timeout(200)
-        pg.mouse.move(200, 400); pg.mouse.wheel(0, 200); pg.wait_for_timeout(300)
-        nach = pg.evaluate("document.querySelector('[data-scan-bueste]').scanBueste.stand()")
-        check(0.1 < nach["phase"] < 0.3 and nach["linie"] != "0.00%", f"{vp}: Scrollen schiebt die Scankante weiter (Phase {nach['phase']:.2f}, Kante {nach['linie']})")
+        # Hero-Header (hero-kopf.js, kern/hero): volle Breite über dem Kalender, erste Bildschirmhöhe, Hinweis sichtbar.
+        pg.wait_for_function("document.querySelector('[data-hero-kopf]').heroKopf && true")
+        modus = pg.evaluate("document.querySelector('[data-hero-kopf]').heroKopf.bereit")
+        kopf = pg.evaluate("""(() => { const e = document.querySelector('[data-hero-kopf]'), pin = e.querySelector('.hero__pin').getBoundingClientRect();
+            const rahmen = document.querySelector('.advent-rahmen').getBoundingClientRect(), b = e.getBoundingClientRect();
+            return { breit: Math.abs(pin.width - document.documentElement.clientWidth) <= 1, hoch: Math.abs(pin.height - innerHeight) <= 1, oben: pin.top === 0,
+                     darunter: rahmen.top >= b.bottom - 1, strecke: b.height > innerHeight * 1.5,
+                     hinweis: e.querySelector('.hero__ki').textContent.trim(), titel: e.querySelector('.kopf-titel').textContent.trim(),
+                     bild: (e.querySelector('.hero__bild img') || {}).currentSrc || '' }; })()""")
+        check(modus in ("gl", "still"), f"{vp}: Hero-Header gestartet ({modus})")
+        check(kopf["breit"] and kopf["hoch"] and kopf["oben"], f"{vp}: Header füllt die volle Breite und die erste Bildschirmhöhe")
+        check(kopf["darunter"] and kopf["strecke"], f"{vp}: Kalender steht unter dem Header (nach der gepinnten Strecke)")
+        check(kopf["hinweis"] == "KI-generiert" and kopf["titel"] == "Fietjes Adventskalender", f"{vp}: Header mit Titel und Hinweis KI-generiert")
+        check("images/hero/fietje-frontal-" in kopf["bild"], f"{vp}: Header zeigt Fietjes Foto ({kopf['bild'].rsplit('/', 1)[-1]})")
+        if modus == "gl":
+            # Scrollen wandelt das Porträt zum Helm
+            pg.evaluate("(() => { const e = document.querySelector('.kopf-buehne'); window.scrollTo({top: (e.offsetHeight - innerHeight) * 0.8, behavior: 'instant'}); })()")
+            pg.wait_for_function("document.querySelector('[data-hero-kopf]').dataset.zustand === 'exo'", timeout=15000)
+            nach = pg.evaluate("document.querySelector('[data-hero-kopf]').dataset.fortschritt")
+            check(0.7 < float(nach) < 0.9, f"{vp}: Scrollen wandelt zum Helm (Fortschritt {nach}, Zustand exo)")
+        # Knopf „Zum Kalender“ springt hinter die Strecke: das Brett steht oben im Fenster
+        pg.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+        pg.click("[data-kopf-weiter]")
+        pg.wait_for_function("(() => { const r = document.querySelector('.advent-rahmen').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight * 0.35; })()", timeout=8000)
+        check(True, f"{vp}: „Zum Kalender“ führt zum Brett")
         pg.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
         pg.screenshot(path=f"{OUT}/advent_{vp}_grid.png", full_page=True)
 
@@ -111,6 +114,7 @@ with sync_playwright() as p:
         pg.click(".advent-play-btn"); pg.wait_for_timeout(600)
         check(pg.locator("#slide-cup-penalty").is_visible(), f"{vp}: Spiel-Türchen startet Elfmeter")
         check(pg.locator("#slide-chat > .chat-layout").count() == 1, f"{vp}: Chat liegt wieder auf der Chat-Seite")
+        check(pg.locator("[data-hero-kopf]").is_hidden() and pg.locator("[data-hero-kopf] canvas").count() == 0, f"{vp}: Header weg, sobald der Kalender nicht offen ist")
 
         # Merkt sich geöffnete Türchen
         pg.goto(BASE + "?advent=2026-12-10", wait_until="networkidle")
