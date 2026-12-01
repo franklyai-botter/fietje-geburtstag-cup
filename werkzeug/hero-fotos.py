@@ -44,6 +44,7 @@ from PIL import Image, ImageOps
 
 MODELLE = Path.home() / ".cache" / "funnel-modelle"
 B, H = 1600, 1170
+UNTEN_PX = 110     # Höhe, über die die Figur an der Bildunterkante ausläuft
 AUSLAUF_PX = 80   # Breite, über die eine am alten Bildrand abgeschnittene Schulter ausläuft
 MEAN = np.array([0.485, 0.456, 0.406], np.float32)
 STD = np.array([0.229, 0.224, 0.225], np.float32)
@@ -191,12 +192,28 @@ def exo(K, arbeit):
         return neu
 
     for name, m in X["muetzen"].items():
+        if K["ziel"][name].get("wie"):
+            continue
         datei = K["exo"][name]["bild"]
         ein = dict(FF["bilder"][datei])
         grund = np.array(hex_rgb(ein["grund"]), np.float32)
-        bild = rahmen(np.array(Image.open(quelle / f"{datei}-1600.webp").convert("RGB")), grund.astype(np.uint8))
-        tk = rahmen(np.array(Image.open(quelle / f"{datei}-tiefe.webp").convert("RGB")), 0)
-        vk = rahmen(np.array(Image.open(quelle / f"{datei}-visier.webp").convert("RGB")), 0)
+        if m.get("helm"):
+            # vorgedrehter Helm (werkzeug/helm-drehen.py): Bild und mitgedrehte Karten, 1600 x 900
+            h0 = Path(m["helm"])
+            lade_k = lambda endung, breite: np.array(Image.open(h0.with_name(h0.stem + endung)).convert("RGB").resize((breite, round(breite * 900 / 1600)), Image.LANCZOS))
+            bild = rahmen(np.array(Image.open(h0).convert("RGB")), grund.astype(np.uint8))
+            tk = rahmen(lade_k("-tiefe.png", 640), 0)
+            vk = rahmen(lade_k("-visier.png", 512), 0)
+            # Visier-Ellipse neu aus der gedrehten Blende (wie tools/bilder.py der Funnel-Vorlage)
+            vv = np.array(Image.open(h0.with_name(h0.stem + "-visier.png")).convert("RGB"))[..., 0] > 60
+            ys_, xs_ = np.nonzero(vv)
+            ein["visier"] = {"x": (xs_.min() + xs_.max() + 1) / 2 / vv.shape[1], "y": (ys_.min() + ys_.max() + 1) / 2 / vv.shape[0],
+                             "rx": (xs_.max() - xs_.min() + 1) / 2 / vv.shape[1], "ry": (ys_.max() - ys_.min() + 1) / 2 / vv.shape[0],
+                             "mx": float(xs_.mean()) / vv.shape[1], "my": float(ys_.mean()) / vv.shape[0]}
+        else:
+            bild = rahmen(np.array(Image.open(quelle / f"{datei}-1600.webp").convert("RGB")), grund.astype(np.uint8))
+            tk = rahmen(np.array(Image.open(quelle / f"{datei}-tiefe.webp").convert("RGB")), 0)
+            vk = rahmen(np.array(Image.open(quelle / f"{datei}-visier.webp").convert("RGB")), 0)
         teil = np.array(Image.open(m["bild"]).convert("RGB").resize((m["breite_px"], m["hoehe_px"]), Image.LANCZOS))
         bild[0:m["hoehe_px"], m["links_px"]:m["links_px"] + m["breite_px"]] = teil
         # Figur: der Helm ohne Mütze (Maske der Quelle) und alles, was sich im Ausschnitt deutlich vom Grund abhebt
@@ -218,6 +235,7 @@ def exo(K, arbeit):
         # Unterhalb des Helms läuft die Figur dort weich aus (oben nicht: da liegen Zipfel und Bommel).
         auslauf = np.ones((H, BA), np.float32)
         auslauf[int(H * X.get("schulter_ab", 0.6)):] = np.clip((np.arange(BA) - PL) / AUSLAUF_PX, 0, 1)[None, :]
+        auslauf = auslauf * np.clip((H - 1 - np.arange(H)) / UNTEN_PX, 0, 1)[:, None].astype(np.float32)   # unten weich (Handy: Bildunterkante sichtbar)
         alpha = alpha * auslauf
         bild = np.round(bild * alpha[..., None] + grund * (1 - alpha[..., None])).astype(np.uint8)
         # -tiefe: R Tiefe und G Hof in die neuen Teile fortsetzen, B Figur
@@ -268,7 +286,13 @@ def fertig(K, arbeit):
     BA = B + PL
     breiten = [round(w * BA / B) for w in K["breiten"]]
     register, ansichten = {}, {}
+    # Stand im Dateinamen: Bilder und figuren.json gehören zusammen (Anker, Ausrichtung). Mit neuem Namen kann kein
+    # Browser alte Bilder mit neuen Werten mischen, egal wie der Server cachen lässt.
+    import time
+    stand = time.strftime("%m%d%H%M")
     for name, z in K["ziel"].items():
+        if z.get("wie"):
+            continue
         von = z.get("gespiegelt_von")
         rgb = np.array(Image.open(arbeit / f"{von or name}-kragen.png").convert("RGB"))
         for x0, y0, x1, y1 in z.get("ausbessern") or []:
@@ -286,7 +310,7 @@ def fertig(K, arbeit):
         alpha = freistellen(rgb)
         alpha = np.clip((alpha - 0.06) / 0.88, 0, 1)
         # am alten linken Bildrand endet die Schulter: weich auslaufen lassen (die Kante liegt nach dem Erweitern im Bild)
-        alpha = alpha * auslauf[None, :]
+        alpha = alpha * auslauf[None, :] * np.clip((H - 1 - np.arange(H)) / UNTEN_PX, 0, 1)[:, None].astype(np.float32)
         bild = np.round(rgb * alpha[..., None] + grund * (1 - alpha[..., None])).astype(np.uint8)
         t = tiefe(bild)
         vg = t[alpha > 0.5]
@@ -300,10 +324,12 @@ def fertig(K, arbeit):
         t = np.concatenate([np.zeros((H, PL), np.float32), t], axis=1)
         eng, hof = hof_karten(alpha, BA)
         t = cv2.bilateralFilter(t, 9, 0.08, 7) * eng
-        datei = f"fietje-{name}"
+        datei = f"fietje-{name}-{stand}"
+        if K["buehne"].get("frei"):
+            eng = alpha   # freistehend: Kanal B ist die weiche Freistellmaske selbst (Haarkante), nicht ihre harte Fassung
         for w in breiten:
             schreibe(np.array(Image.fromarray(bild).resize((w, round(H * w / BA)), Image.LANCZOS)), ziel / f"{datei}-{w}.webp", K.get("qualitaet", 84))
-        kb, kh = round(640 * BA / B), round(H * 640 / B)
+        kb, kh = round(K.get("karte_px", 960) * BA / B), round(H * K.get("karte_px", 960) / B)
         karte = np.dstack([cv2.resize(c, (kb, kh), interpolation=cv2.INTER_AREA) for c in (t, hof, eng)])
         schreibe(np.round(np.clip(karte, 0, 1) * 255).astype(np.uint8), ziel / f"{datei}-tiefe.webp", verlustfrei=True)
         hb, hh = round(480 * BA / B), round(H * 480 / B)
@@ -317,7 +343,7 @@ def fertig(K, arbeit):
         spalten = fg.sum(axis=0).astype(np.float64)
         fest = K["exo"][name]["ausrichtung"]   # gemessen mit werkzeug/helm-suche.py, abgenommen am Deckungsbild
         ansichten[name] = {
-            "foto": datei, "exo": K["exo"][name]["bild"],
+            "foto": datei, "exo": f'{K["exo"][name]["bild"]}-{stand}',
             "ausrichtung": {"dx": fest["dx"], "dy": fest["dy"], "skala": fest["skala"], "drehung": 0.0, "fest": True},
             "anker": {"oben": round(z["scheitel_y"] / H, 4), "unten": 1.0,
                       "mx": round(float((spalten * np.arange(BA)).sum() / max(1.0, spalten.sum())) / BA, 4),
@@ -325,15 +351,19 @@ def fertig(K, arbeit):
                       "b": round(kopf / 1.45, 4), "kh": round(kopf, 4),
                       "auge": round(z["auge_y"] / H, 4), "schulter": round(z["schulter_y"] / H, 4)}}
         Image.fromarray(bild).save(arbeit / f"{name}-fertig.png")
+        Image.fromarray(np.round(alpha * 255).astype(np.uint8)).save(arbeit / f"{name}-fertig-alpha.png")
         print(f"{datei}: {BA} x {H}, Figur {fg.mean() * 100:.1f} % der Fläche")
+    for name, z in K["ziel"].items():
+        if z.get("wie"):   # keine eigene Ansicht: zeigt dasselbe Bildpaar wie die genannte (der Kern erwartet drei Namen)
+            ansichten[name] = json.loads(json.dumps(ansichten[z["wie"]]))
 
     # Helmbilder aus der Stufe `exo`
     with open(arbeit / "exo" / "register.json", encoding="utf-8") as f:
         E = json.load(f)
-    for e in sorted({v["bild"] for v in K["exo"].values()}):
+    for e in sorted({v["bild"] for n, v in K["exo"].items() if not K["ziel"][n].get("wie")}):
         for d in sorted((arbeit / "exo").glob(e + "-*.webp")):
-            shutil.copyfile(d, ziel / d.name)
-        register[e] = E[e]
+            shutil.copyfile(d, ziel / d.name.replace(e, f"{e}-{stand}", 1))
+        register[f"{e}-{stand}"] = E[e]
     aus = {"_hinweis": "Erzeugt von werkzeug/hero-fotos.py. Nicht von Hand ändern: Bühne und Plätze stehen in werkzeug/hero-fotos.json.",
            "buehne": K["buehne"], "satz": "a",
            "saetze": {"a": {"figuren": [{"id": "fietje", "alt": "", "ebene": 0, "platz": K["platz"], "ansichten": ansichten}]}},
@@ -360,6 +390,8 @@ def deckung(K, arbeit):
     fig = F["saetze"]["a"]["figuren"][0]
     for name, v in fig["ansichten"].items():
         z = K["ziel"][name]
+        if z.get("wie"):
+            continue
         bf, be = F["bilder"][v["foto"]], F["bilder"][v["exo"]]
         BF, BE = bf["b"], be["b"]
         foto = np.array(Image.open(ziel / f"{v['foto']}-{max(bf['breiten'])}.webp").convert("RGB"))

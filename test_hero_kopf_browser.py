@@ -61,20 +61,28 @@ with sync_playwright() as p:
             bilder[ansicht] = kopf_ausschnitt(pg)
             pg.screenshot(path=f"{OUT}/kopf_desktop_foto_{ansicht}.png")
             check(pg.evaluate(f"{K}.dataset.ansicht") == ansicht, f"desktop: Ansicht {ansicht} gezeigt")
-        check(unterschied(bilder["frontal"], bilder["links"]) > 0.08 and unterschied(bilder["links"], bilder["rechts"]) > 0.08, "desktop: drei Ansichten zeigen drei verschiedene Bilder")
+        # Grundansicht (frontal) und links zeigen dasselbe echte Foto (keine eigene Frontansicht), rechts ist sein Spiegelbild
+        check(unterschied(bilder["frontal"], bilder["links"]) < 0.02 and unterschied(bilder["links"], bilder["rechts"]) > 0.08, "desktop: Grundansicht = Linksfoto, rechts zeigt ein anderes Bild")
         halte(pg, "{auto:false, zeitHalt:true, ansicht:'frontal', band:[-9,-9], kraft:1}", 3500)
         exo = kopf_ausschnitt(pg); pg.screenshot(path=f"{OUT}/kopf_desktop_helm_frontal.png")
         check(unterschied(bilder["frontal"], exo) > 0.2, f"desktop: Helm ersetzt das Foto ({unterschied(bilder['frontal'], exo):.2f})")
         halte(pg, "{auto:false, zeitHalt:true, ansicht:'frontal', band:[-9,-9]}", 3500)
         ruhe = kopf_ausschnitt(pg)
-        pg.evaluate(f"{K}.heroKopf.test()")
 
-        # Mausspur: echte Zeigerbewegung übers Gesicht legt den Helm frei und verblasst wieder
-        pg.mouse.move(650, 380)
-        for i in range(30):
-            pg.mouse.move(650 + 5 * i, 380 + 6 * i, steps=2); pg.wait_for_timeout(16)
-        spur = kopf_ausschnitt(pg); pg.screenshot(path=f"{OUT}/kopf_desktop_mausspur.png")
-        check(unterschied(ruhe, spur) > 0.01, f"desktop: Mausspur legt den Helm frei ({unterschied(ruhe, spur):.3f})")
+        # Mausspur: echte Zeigerbewegung quer übers Gesicht legt den Helm frei (Ansicht festgehalten, Leerlauf aus,
+        # damit nur die Spur das Bild ändert). Die Spur verblasst nach etwa einer Sekunde, deshalb der beste von drei Zügen.
+        pg.evaluate(f"{K}.heroKopf.test({{auto:false, ansicht:'frontal', band:[-9,-9]}})"); pg.wait_for_timeout(600)
+        groesste = 0.0
+        for zug in range(3):
+            pg.mouse.move(510, 520 + 20 * zug)          # zügig quer über das Gesicht: die Spur wächst mit dem Tempo des Zeigers
+            for i in range(1, 22):
+                pg.mouse.move(510 + 20 * i, 520 + 20 * zug + 2 * i, steps=2); pg.wait_for_timeout(18)
+            spur = kopf_ausschnitt(pg)
+            groesste = max(groesste, unterschied(ruhe, spur))
+            if zug == 0: pg.screenshot(path=f"{OUT}/kopf_desktop_mausspur.png")
+            if groesste > 0.01: break
+        check(groesste > 0.01, f"desktop: Mausspur legt den Helm frei ({groesste:.3f})")
+        pg.evaluate(f"{K}.heroKopf.test()")
 
         # Blick folgt der Maus: rechts, links, zurück zur Mitte
         for x, soll in ((1380, "rechts"), (60, "links"), (720, "frontal")):
@@ -149,7 +157,7 @@ with sync_playwright() as p:
         return {{ klasse: document.querySelector('.kopf-buehne').classList.contains('hero--still'), geladen: i.complete && i.naturalWidth > 0, sichtbar: r.width > 200 && getComputedStyle(i.parentElement).visibility !== 'hidden',
                  src: i.currentSrc, hoehe: document.querySelector('.kopf-buehne').offsetHeight, rahmen: document.querySelector('.advent-rahmen').getBoundingClientRect().top }}; }})()""")
     check(modus == "still" and still["klasse"], f"ohne WebGL: Standbild statt Bühne ({modus})")
-    check(still["geladen"] and still["sichtbar"] and "fietje-frontal" in still["src"], "ohne WebGL: Fietjes Foto steht da")
+    check(still["geladen"] and still["sichtbar"] and "images/hero/fietje-" in still["src"], "ohne WebGL: Fietjes Foto steht da")
     check(abs(still["hoehe"] - 900) <= 1 and still["rahmen"] >= 899, "ohne WebGL: eine Bildschirmhöhe, Kalender direkt darunter")
     pg.screenshot(path=f"{OUT}/kopf_ohne_webgl.png")
     ctx.close()

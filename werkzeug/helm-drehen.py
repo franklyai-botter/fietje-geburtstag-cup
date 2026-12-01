@@ -22,7 +22,8 @@ _spec = importlib.util.spec_from_file_location("hero_fotos", HIER / "hero-fotos.
 hf = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(hf)
 
 
-def drehe(rgb, alpha, winkel, achse, tiefe_px, sprung=18.0, rand=10, schliessen=31):
+def drehe(rgb, alpha, winkel, achse, tiefe_px, sprung=18.0, rand=10, schliessen=31, karten=None):
+    """karten: weitere Felder in Bildgröße (H x W x C), die genauso mitgedreht werden (Tiefen- und Visierkarte)."""
     H, B = alpha.shape
     d = hf.tiefe(rgb.astype(np.uint8))
     fig = alpha > 0.5
@@ -52,17 +53,23 @@ def drehe(rgb, alpha, winkel, achse, tiefe_px, sprung=18.0, rand=10, schliessen=
     u = np.concatenate(us); i = np.concatenate(vs); t = np.concatenate(ts)
     yy, xa = ys[i], xs[i]
     tief = zn[yy, xa] * (1 - t) + zn[yy, xa + 1] * t
+    if karten is not None:
+        rgb = np.concatenate([rgb, karten.astype(np.float32)], axis=2)
     farbe = rgb[yy, xa] * (1 - t)[:, None] + rgb[yy, xa + 1] * t[:, None]
     ordnung = np.argsort(tief)
-    bild = np.zeros((H, B * S, 3), np.float32); voll = np.zeros((H, B * S), np.float32)
+    bild = np.zeros((H, B * S, rgb.shape[2]), np.float32); voll = np.zeros((H, B * S), np.float32)
     bild[yy[ordnung], u[ordnung]] = farbe[ordnung]; voll[yy[ordnung], u[ordnung]] = 1
     bild = cv2.resize(bild, (B, H), interpolation=cv2.INTER_AREA); voll = cv2.resize(voll, (B, H), interpolation=cv2.INTER_AREA)
     innen = cv2.morphologyEx((voll > 0.5).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (schliessen, schliessen)))
     loch = ((innen > 0) & (voll < 0.6)).astype(np.uint8)
-    bild8 = np.clip(bild / np.maximum(voll, 0.3)[..., None], 0, 255).astype(np.uint8)
-    bild8[(innen == 0) & (voll < 0.3)] = np.median(bild8[voll > 0.9], axis=0).astype(np.uint8)
-    bild8 = cv2.inpaint(bild8, cv2.dilate(loch, np.ones((3, 3), np.uint8)), 9, cv2.INPAINT_TELEA)
+    alle = np.clip(bild / np.maximum(voll, 0.3)[..., None], 0, 255).astype(np.uint8)
+    alle[(innen == 0) & (voll < 0.3)] = np.median(alle[voll > 0.9], axis=0).astype(np.uint8)
+    lm = cv2.dilate(loch, np.ones((3, 3), np.uint8))
+    bild8 = cv2.inpaint(np.ascontiguousarray(alle[..., :3]), lm, 9, cv2.INPAINT_TELEA)
     figur = cv2.GaussianBlur((innen > 0).astype(np.float32), (0, 0), 1.0)
+    if karten is not None:
+        k8 = np.dstack([cv2.inpaint(np.ascontiguousarray(alle[..., c]), lm, 5, cv2.INPAINT_TELEA) for c in range(3, alle.shape[2])])
+        return bild8, figur, loch, k8
     return bild8, figur, loch
 
 
@@ -72,18 +79,31 @@ def main():
     a.add_argument("--winkel", type=float, required=True)
     a.add_argument("--achse", type=float, required=True)
     a.add_argument("--tiefe", type=float, default=420.0)
+    a.add_argument("--visier")   # Visierkarte der Quelle (R Blende, G Glanz): wird mitgedreht
     x = a.parse_args()
     rgb = np.array(Image.open(x.helm).convert("RGB")).astype(np.float32)
     m = Image.open(x.maske)
     m = m.split()[2] if m.mode in ("RGB", "RGBA") else m.convert("L")   # -tiefe-Karte: Kanal B = Figur
     alpha = np.array(m.resize((rgb.shape[1], rgb.shape[0]), Image.BICUBIC)).astype(np.float32) / 255
     grund = np.median(rgb[alpha < 0.02], axis=0)
-    bild, figur, loch = drehe(rgb, alpha, x.winkel, x.achse, x.tiefe)
+    gr = (rgb.shape[1], rgb.shape[0])
+    tk = np.array(Image.open(x.maske).convert("RGB").resize(gr, Image.BICUBIC))
+    karten = tk[..., :2]
+    if x.visier:
+        karten = np.dstack([karten, np.array(Image.open(x.visier).convert("RGB").resize(gr, Image.BICUBIC))[..., :2]])
+    bild, figur, loch, k8 = drehe(rgb, alpha, x.winkel, x.achse, x.tiefe, karten=karten)
     aus = bild * figur[..., None] + grund * (1 - figur[..., None])
     ziel = Path(x.ziel)
     Image.fromarray(np.round(aus).astype(np.uint8)).save(ziel)
     Image.fromarray((loch * 255).astype(np.uint8)).save(ziel.with_name(ziel.stem + "-luecken.png"))
     Image.fromarray(np.round(figur * 255).astype(np.uint8)).save(ziel.with_name(ziel.stem + "-maske.png"))
+    fm = np.round(figur * 255).astype(np.uint8)
+    # mitgedrehte Karten: -tiefe (R Tiefe, G Hof, B Figur) und -visier (R Blende, G Glanz), nur innerhalb der Figur
+    weit = cv2.GaussianBlur(cv2.dilate(fm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))).astype(np.float32) / 255, (0, 0), 14)   # Hof nur um die Figur
+    Image.fromarray(np.dstack([k8[..., 0] * (fm > 20), np.round(k8[..., 1] * weit), fm]).astype(np.uint8)).save(ziel.with_name(ziel.stem + "-tiefe.png"))
+    if x.visier:
+        v = np.dstack([k8[..., 2], k8[..., 3], np.zeros_like(fm)]) * (fm > 127)[..., None]
+        Image.fromarray(v.astype(np.uint8)).save(ziel.with_name(ziel.stem + "-visier.png"))
     print(f"{ziel.name}: Winkel {x.winkel} Grad um x={x.achse}, Lücken {loch.mean() * 100:.2f} %")
 
 

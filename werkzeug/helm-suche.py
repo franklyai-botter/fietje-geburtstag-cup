@@ -25,6 +25,8 @@ with open(ziel / "figuren.json", encoding="utf-8") as f:
 PL = K["rand_links_px"]
 for name, v in F["saetze"]["a"]["figuren"][0]["ansichten"].items():
     z = K["ziel"][name]
+    if z.get("wie"):
+        continue
     BF, BE = F["bilder"][v["foto"]]["b"], F["bilder"][v["exo"]]["b"]
     ft = np.array(Image.open(ziel / f"{v['foto']}-tiefe.webp").convert("RGB"))
     et = np.array(Image.open(ziel / f"{v['exo']}-tiefe.webp").convert("RGB"))

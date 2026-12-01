@@ -27,32 +27,45 @@ Hintergrund entfällt damit, die Eiskristalle laufen nur im Visier. Beschreibung
 Es gibt keine CSP auf dieser Seite. Der Kern käme mit `script-src 'self'` aus (three liegt lokal,
 keine Import-Map, kein Worker, kein `eval`).
 
-## Fotos: was echt ist und was nicht
+## Fotos: ein Stück je Ansicht
+
+Vorgabe Frank, 01.12.2026: je Ansicht ein durchgehendes Foto, kein Zusammensetzen von Kopf und
+Körper; danach der Helm im Winkel dieses Fotos.
 
 | Ansicht | Herkunft |
 |---|---|
-| links | **echtes Foto**, `IMG_5997.jpg` (dasselbe Bild wie `images/advent/tuer-09.jpg`), freigestellt |
+| links (zugleich Grundansicht) | **echtes Foto**, `IMG_5997.jpg` (dasselbe Bild wie `images/advent/tuer-09.jpg`), freigestellt. Kopf, Haare, Hals und Umriss sind Pixel für Pixel das Foto |
 | rechts | dasselbe echte Foto, **gespiegelt** |
-| frontal | **abgeleitet**, kein eigenes Foto: `werkzeug/frontal-ableiten.py` dreht den Kopf des Linksfotos über die Tiefenkarte um 22 Grad zur Kamera. Reine Geometrie, kein Bildmodell: Es bleiben die echten Bildpunkte des Fotos, nur verschoben; die abgewandte Wange wird gedehnt, Lücken (0,04 % der Fläche) aus der Umgebung gefüllt |
-| Kragen, Schultern (alle Ansichten) | **KI-erzeugt**, lokal (SDXL-Inpainting), nur unterhalb der Kinnlinie; Gesicht, Haare und Ohren sind Pixel für Pixel das Foto |
+| frontal | **keine eigene Ansicht.** `ziel.frontal` zeigt mit `"wie": "links"` auf das Bildpaar der Linksansicht (der Kern erwartet drei Namen). Er schaut auf dem Foto in die Kamera |
+| Kleidung | **KI-erzeugt, lokal:** Nur der Stoff, der im Foto schon da ist (das Trikot), ist als Elfenstrick neu gemalt (`nur_in_figur`): dunkelgrün, rote Rippenblende, goldene Kante |
 | Helm mit Mütze | KI-erzeugt (Referenzhelm der for42-/NN-Seiten, Mütze lokal gemalt) |
 
-Ein echtes Frontalfoto in brauchbarer Größe gibt es nur von 2023 (`IMG_5044.HEIC`, dunkel,
-unscharf, Blick nach unten). Es steht als `ersatz_frontal_echt` in `hero-fotos.json` und wird
-nicht verwendet. Ein neues Frontalfoto lässt sich als `quellen.frontal` eintragen.
+Verworfen (Frank, 01.12.2026): die aus dem Linksfoto abgeleitete Frontansicht
+(`werkzeug/frontal-ableiten.py`, Kopf über die Tiefenkarte zur Kamera gedreht) und ein Kragen,
+der direkt unter dem Kinn ansetzt. Der Kopf wirkte aufgesetzt. Das Werkzeug liegt noch da, die
+Werte stehen unter `nicht_verwendet` in `hero-fotos.json`. Ein echtes Frontalfoto in brauchbarer
+Größe gibt es nur von 2023 (`IMG_5044.HEIC`, dunkel, unscharf, Blick nach unten;
+`ersatz_frontal_echt`). Ein neues Frontalfoto lässt sich als `quellen.frontal` eintragen.
 
 Kein Foto verlässt den Rechner. EXIF steckt in keiner Ausgabe (die Bilder entstehen aus
 Pixelfeldern, WebP ohne Metadaten).
+
+**Freistellung:** BiRefNet-portrait liefert eine weiche Maske; sie steht unverändert im Kanal B
+der `-tiefe`-Karte (960 px breit je 1600), der Kern reicht sie weich durch (Anpassung
+`WK (Fietje)` in `kern/hero/shader.js`, im for42-Kalender ist die Kante härter). An der
+Bildunterkante läuft die Figur über 110 px aus.
+
+**Dateinamen mit Stand:** `fietje-links-<MMTTHHMM>-1900.webp`. Bilder und `figuren.json`
+gehören zusammen; mit jedem Lauf von `fertig` wechseln die Namen, ein Browser kann also keine
+alten Bilder mit neuen Werten mischen.
 
 ## Ablauf (Arbeitsordner außerhalb des Repos, z. B. im Scratchpad)
 
 ```bash
 python -I werkzeug/hero-fotos.py basis werkzeug/hero-fotos.json <arbeit>          # freistellen, in die Bildgeometrie setzen
-python -I werkzeug/frontal-ableiten.py werkzeug/hero-fotos.json <arbeit>          # Frontansicht aus dem Linksfoto
-<bild-lokal>/.venv/Scripts/python.exe werkzeug/elfenkragen.py werkzeug/hero-fotos.json <arbeit> --ansicht links --variante elf --anzahl 3
-<bild-lokal>/.venv/Scripts/python.exe werkzeug/elfenkragen.py werkzeug/hero-fotos.json <arbeit> --ansicht frontal --variante elfband --anzahl 4
+<bild-lokal>/.venv/Scripts/python.exe werkzeug/elfenkragen.py werkzeug/hero-fotos.json <arbeit> --ansicht links --variante elfband --anzahl 3
 #   gewähltes Bild je Ansicht nach <arbeit>/<ansicht>-kragen.png kopieren (Wahl steht in hero-fotos.json, "kragen")
-<bild-lokal>/.venv/Scripts/python.exe werkzeug/muetze-breit.py --ansicht frontal --anzahl 3 --ziel <arbeit>/muetze
+#   Helm drehen, Mütze und Schal: siehe Abschnitt „Helme im Winkel des Fotos“
 python -I werkzeug/hero-fotos.py exo werkzeug/hero-fotos.json <arbeit>            # Helmbilder mit Mütze, links erweitert
 python -I werkzeug/hero-fotos.py fertig werkzeug/hero-fotos.json <arbeit>         # schreibt images/hero/
 python -I werkzeug/helm-suche.py werkzeug/hero-fotos.json                         # Helm-Lage je Ansicht messen
@@ -65,7 +78,7 @@ Vor jedem GPU-Lauf `nvidia-smi` ansehen: nur ein Lauf zugleich (8 GB).
 ## Bildgeometrie
 
 - Arbeitsbild 1600 × 1170 (wie die Vorlagen-Porträts: 900 hoch plus 270 Kopfraum für die Mütze),
-  Scheitel bei y = 327, Kinn bei 915 bis 921, Kopfmitte bei x = 365 bis 411.
+  Scheitel bei y = 327, Kinn bei 921, Kopfmitte bei x = 404 bis 411.
 - Ausgabe **1900 × 1170**: alle Bilder sind links um `rand_links_px` = 300 erweitert (Foto mit
   Grundfarbe, Karten mit Null). Grund: Der Kern zeichnet den Helm nur innerhalb der Fläche des
   Fotos; Zipfel und Bommel der Mütze ragen links über den alten Bildrand hinaus und wurden
@@ -75,17 +88,47 @@ Vor jedem GPU-Lauf `nvidia-smi` ansehen: nur ein Lauf zugleich (8 GB).
 - Handy: `platz.mobil.kopf` = 0,185. Größer passt die Mütze samt Bommel nicht in 390 px Breite
   (der Bommel hängt je nach Ansicht links oder rechts).
 
-## Elfenkragen
+## Elfenstrick
 
-`werkzeug/elfenkragen.py`, Muster `bild-lokal/muetze.py`: grobe Farbskizze in der Kragenzone,
-Inpainting mit Stärke 0,86, zweiter Durchgang mit 0,32 für die Maschen, danach Körnung ans Foto
-angeglichen. Die Zone beginnt an der von Hand gesetzten Kinnlinie (`quellen.<ansicht>.kinnlinie`)
-und reicht bis zum unteren Rand; darüber wird nichts verändert.
+`werkzeug/elfenkragen.py`, Muster `bild-lokal/muetze.py`: Farbskizze, Inpainting mit Stärke 0,86,
+zweiter Durchgang mit 0,32 für die Maschen, danach Körnung ans Foto angeglichen. Mit
+`quellen.links.nur_in_figur` ist die Maske der Schnitt aus Zone (unterhalb der Kragenlinie des
+Trikots, `kinnlinie`) und Figur: gemalt wird nur auf vorhandenem Stoff.
 
-Gewählt: dunkelgrüner Strick mit roter Rippenblende am Hals und goldener Zackenkante
-(links: Variante `elf`, Seed 4101; frontal: Variante `elfband`, Seed 6102; rechts ist die
-gespiegelte Linksansicht). Erzeugt wurden je Ansicht mehrere Varianten, auch schlichte rote
-Rollkragen; die Bögen liegen im Arbeitsordner.
+Gewählt: Variante `elfband`, Seed 9101. Erzeugt wurden drei Varianten; ältere Fassungen mit
+Kragen direkt unter dem Kinn (auch schlichte rote Rollkragen) liegen im Arbeitsordner und sind
+verworfen.
+
+## Helme im Winkel des Fotos, Mütze, Schal
+
+Der Referenzhelm schaut stärker zur Seite als Fietje auf dem Foto. `werkzeug/helm-drehen.py`
+dreht ihn deshalb über seine Tiefenkarte um 20 Grad zur Kamera (reine Geometrie wie bei
+`frontal-ableiten.py`; derselbe Helm, die Aufschrift auf der Wange bleibt; Tiefen- und
+Visierkarte werden mitgedreht, Lücken 0,07 bis 0,13 % der Fläche aus der Umgebung gefüllt).
+Das ist der von Frank freigegebene Rückfallweg; ControlNet Depth ist nicht verwendet.
+
+Darauf malt `werkzeug/muetze-breit.py` (SDXL-Inpainting, lokal) die Mütze mit Bommel nach hinten
+und statt des Fellkragens einen gestrickten Fanschal: Linksansicht in den Farben von Union
+Berlin (rot-weiße Blockstreifen), Rechtsansicht in den Farben des FC Bayern (rot mit weißen
+Streifen). Nur Vereinsfarben und Strick, keine Wappen, keine Schrift.
+
+```bash
+python -I werkzeug/helm-drehen.py <bild-lokal>/eingabe/helm-links.png <funnel>/public/bilder/referenzhelm-portraet-links-tiefe.webp <arbeit>/helm/links-20.png --winkel 20 --achse 400 --visier <funnel>/public/bilder/referenzhelm-portraet-links-visier.webp
+<bild-lokal>/.venv/Scripts/python.exe werkzeug/muetze-breit.py --ansicht links --bommel rechts --schal union --eingabe <arbeit>/helm/links-20.png --name links --anzahl 2 --ziel <arbeit>/helm-neu
+```
+
+Rechts entsprechend mit `--winkel -20`, `--bommel links`, `--schal bayern`. Eingebaut: links
+Seed 8100, rechts Seed 8200 (je zwei Varianten erzeugt, Bogen `helme-neu.jpg`). Für eine
+Frontansicht liegen zwei Mützen ohne Fell und ohne Schal bereit (Seeds 8300, 8301), sie werden
+nicht gezeigt, solange es kein Frontalfoto gibt.
+
+## Netz mit Eiskristallen im Kalender
+
+Der frühere Schneefall im Kalenderrahmen (`advent-schnee`, `advent.js`) ist das neuronale Netz
+mit Eisblumen nach der Vorlage des for42-Kalenders (`schnee-netz.js`): sechsarmige Eiskristalle
+als Knoten, langsam fallend, dünne Frostfäden, gelegentlich ein Signal. Eisblau und Weiß,
+höchstens 70 Knoten. Pause bei verborgenem Tab und außerhalb des Kalenders, bei reduzierter
+Bewegung ausgeblendet (wie vorher).
 
 ## Helm auf dem Kopf: messen statt schätzen
 

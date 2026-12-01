@@ -511,7 +511,15 @@ function platziereAdventChat() {
 }
 
 // --- Schneefall (Canvas im Kalender-Rahmen, nur solange der Kalender sichtbar ist) ---
-const adventSchnee = { canvas: null, ctx: null, flocken: [], raf: 0, breite: 0, hoehe: 0 };
+const adventSchnee = { canvas: null, ctx: null, knoten: [], signale: [], raf: 0, breite: 0, hoehe: 0, zeit: 0 };
+
+// Neuronales Netz mit Eisblumen statt Schneepunkten (Frank 01.12.2026), nach der Vorlage des for42-Kalenders
+// (schnee-netz.js): Knoten sind sechsarmige Eiskristalle und fallen langsam wie Schnee, dünne Frostfäden verbinden
+// nahe Knoten, ab und zu läuft ein Signal über einen Faden. Farben für die dunkle Seite: Eisblau und Weiß, so zart,
+// dass Texte und Türchen lesbar bleiben. Ein Durchgang über alle Paare je Bild, höchstens 70 Knoten.
+const NETZ_KRISTALL = '226, 241, 255';
+const NETZ_FADEN = '150, 200, 255';
+const NETZ_ABSTAND = 170;
 
 function adventWenigBewegung() {
     return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -527,29 +535,92 @@ function schneeGroesse() {
     canvas.height = Math.round(rahmen.height * dpr);
     adventSchnee.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const anzahl = Math.min(70, Math.round((rahmen.width * rahmen.height) / 9000));
-    adventSchnee.flocken = Array.from({ length: anzahl }, () => ({
+    const anzahl = Math.max(18, Math.min(70, Math.round((rahmen.width * rahmen.height) / 14400)));
+    adventSchnee.signale = [];
+    adventSchnee.knoten = Array.from({ length: anzahl }, () => ({
         x: Math.random() * rahmen.width,
         y: Math.random() * rahmen.height,
-        r: 1 + Math.random() * 2.2,
-        tempo: 0.25 + Math.random() * 0.7,
-        drift: Math.random() * Math.PI * 2
+        r: 1 + Math.random() * 2,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: 0.18 + Math.random() * 0.32,
+        phase: Math.random() * Math.PI * 2,
+        puls: Math.random() * Math.PI * 2,
+        dreh: Math.random() * Math.PI,
+        drehV: (Math.random() - 0.5) * 0.008
     }));
 }
 
+// Sechsarmiger Eiskristall: drei Linien durch die Mitte, größere mit kleinen Seitenästen
+function schneeKristall(ctx, n) {
+    const arm = n.r * 2.3;
+    ctx.beginPath();
+    for (let k = 0; k < 3; k++) {
+        const w = n.dreh + (Math.PI / 3) * k;
+        const c = Math.cos(w) * arm, s = Math.sin(w) * arm;
+        ctx.moveTo(n.x - c, n.y - s);
+        ctx.lineTo(n.x + c, n.y + s);
+        if (n.r < 2.2) continue;
+        for (const seite of [-1, 1]) {
+            const px = n.x + c * 0.58 * seite, py = n.y + s * 0.58 * seite;
+            for (const ab of [-1, 1]) {
+                const wa = w + (seite < 0 ? Math.PI : 0) + (Math.PI / 3) * ab;
+                ctx.moveTo(px, py);
+                ctx.lineTo(px + Math.cos(wa) * arm * 0.34, py + Math.sin(wa) * arm * 0.34);
+            }
+        }
+    }
+    ctx.stroke();
+}
+
 function schneeBild() {
-    const { ctx, flocken, breite, hoehe } = adventSchnee;
+    const { ctx, knoten, breite, hoehe } = adventSchnee;
+    for (const n of knoten) {
+        n.phase += 0.01;
+        n.x += n.vx + Math.sin(n.phase) * 0.15;
+        n.y += n.vy;
+        n.puls += 0.03;
+        n.dreh += n.drehV;
+        if (n.y > hoehe + 10) { n.y = -10; n.x = Math.random() * breite; }
+        if (n.x < -10) n.x = breite + 10;
+        if (n.x > breite + 10) n.x = -10;
+    }
+    adventSchnee.zeit += 0.016;
+    if (Math.random() < 0.06 && adventSchnee.signale.length < 8) {
+        const a = (Math.random() * knoten.length) | 0, b = (Math.random() * knoten.length) | 0;
+        if (a !== b && Math.hypot(knoten[b].x - knoten[a].x, knoten[b].y - knoten[a].y) < NETZ_ABSTAND) {
+            adventSchnee.signale.push({ von: a, nach: b, t: 0, tempo: 0.014 + Math.random() * 0.014 });
+        }
+    }
+    adventSchnee.signale = adventSchnee.signale.filter(sig => (sig.t += sig.tempo) < 1);
+
     ctx.clearRect(0, 0, breite, hoehe);
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
-    flocken.forEach(f => {
-        f.y += f.tempo;
-        f.drift += 0.012;
-        f.x += Math.sin(f.drift) * 0.35;
-        if (f.y > hoehe + 4) { f.y = -4; f.x = Math.random() * breite; }
+    ctx.lineWidth = 0.6;
+    for (let i = 0; i < knoten.length; i++) {
+        for (let j = i + 1; j < knoten.length; j++) {
+            const d = Math.hypot(knoten[i].x - knoten[j].x, knoten[i].y - knoten[j].y);
+            if (d >= NETZ_ABSTAND) continue;
+            // Frostfaden: ein Schimmer läuft langsam über die Fäden
+            const schimmer = 0.72 + 0.28 * Math.sin(adventSchnee.zeit * 0.9 + i * 0.7 + j * 1.3);
+            ctx.strokeStyle = `rgba(${NETZ_FADEN}, ${(1 - d / NETZ_ABSTAND) * 0.2 * schimmer})`;
+            ctx.beginPath();
+            ctx.moveTo(knoten[i].x, knoten[i].y);
+            ctx.lineTo(knoten[j].x, knoten[j].y);
+            ctx.stroke();
+        }
+    }
+    ctx.lineCap = 'round';
+    for (const n of knoten) {
+        ctx.strokeStyle = `rgba(${NETZ_KRISTALL}, ${0.42 + 0.2 * Math.sin(n.puls)})`;
+        ctx.lineWidth = n.r < 2.2 ? 0.8 : 1;
+        schneeKristall(ctx, n);
+    }
+    for (const sig of adventSchnee.signale) {
+        const a = knoten[sig.von], b = knoten[sig.nach];
+        ctx.fillStyle = `rgba(${NETZ_KRISTALL}, ${0.7 * (1 - Math.abs(sig.t - 0.5) * 2)})`;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.arc(a.x + (b.x - a.x) * sig.t, a.y + (b.y - a.y) * sig.t, 2.2, 0, Math.PI * 2);
         ctx.fill();
-    });
+    }
     adventSchnee.raf = requestAnimationFrame(schneeBild);
 }
 

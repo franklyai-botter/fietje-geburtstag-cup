@@ -104,6 +104,11 @@ def main():
     mittel = np.median(bild8[(voll > 0.9) & kopf_ziel(voll, z)], axis=0) if ((voll > 0.9) & kopf_ziel(voll, z)).any() else np.array([150, 120, 100])
     bild8[(innen == 0) & (voll < 0.3)] = mittel.astype(np.uint8)
     bild8 = cv2.inpaint(bild8, cv2.dilate(loch, np.ones((3, 3), np.uint8)), 9, cv2.INPAINT_TELEA)
+    for x0, y0, x1, y1 in q.get("ausbessern") or []:
+        # dunkle Reste der Drehung (Schattenkante, die unter dem Kinn stehen bleibt) aus der Umgebung füllen
+        teil = bild8[y0:y1, x0:x1]
+        dunkel = (teil @ np.array([0.299, 0.587, 0.114]) < q.get("ausbessern_unter", 90)).astype(np.uint8)
+        bild8[y0:y1, x0:x1] = cv2.inpaint(teil, cv2.dilate(dunkel, np.ones((5, 5), np.uint8)), 5, cv2.INPAINT_TELEA)
     alpha_n = np.where(loch > 0, 1.0, deck / np.maximum(voll, 0.3)) * (innen > 0)
     alpha_n = np.clip(cv2.GaussianBlur(alpha_n.astype(np.float32), (0, 0), 1.0), 0, 1)
     aus = bild8 * alpha_n[..., None] + grund * (1 - alpha_n[..., None])

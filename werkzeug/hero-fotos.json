@@ -23,6 +23,85 @@
       "kinnlinie": [
         [
           0,
+          1098
+        ],
+        [
+          340,
+          1098
+        ],
+        [
+          352,
+          1128
+        ],
+        [
+          400,
+          1092
+        ],
+        [
+          450,
+          1048
+        ],
+        [
+          500,
+          1008
+        ],
+        [
+          550,
+          974
+        ],
+        [
+          600,
+          942
+        ],
+        [
+          650,
+          925
+        ],
+        [
+          1600,
+          925
+        ]
+      ],
+      "skizze": [
+        [
+          292,
+          962
+        ],
+        [
+          610,
+          887
+        ],
+        [
+          690,
+          1000
+        ],
+        [
+          900,
+          1100
+        ],
+        [
+          960,
+          1170
+        ],
+        [
+          40,
+          1170
+        ],
+        [
+          140,
+          1085
+        ],
+        [
+          265,
+          1025
+        ]
+      ],
+      "licht": "soft natural daylight from a window on the left, sharp photo",
+      "weich": 0.0,
+      "korn": 1.5,
+      "kinnlinie_alt_unter_dem_kinn": [
+        [
+          0,
           880
         ],
         [
@@ -62,43 +141,7 @@
           860
         ]
       ],
-      "skizze": [
-        [
-          292,
-          962
-        ],
-        [
-          610,
-          887
-        ],
-        [
-          690,
-          1000
-        ],
-        [
-          900,
-          1100
-        ],
-        [
-          960,
-          1170
-        ],
-        [
-          40,
-          1170
-        ],
-        [
-          140,
-          1085
-        ],
-        [
-          265,
-          1025
-        ]
-      ],
-      "licht": "soft natural daylight from a window on the left, sharp photo",
-      "weich": 0.0,
-      "korn": 1.5
+      "nur_in_figur": true
     },
     "frontal": {
       "abgeleitet_von": "links",
@@ -110,104 +153,100 @@
       "kinnlinie": [
         [
           0,
-          820
+          928
         ],
         [
-          190,
-          820
+          300,
+          928
         ],
         [
-          215,
-          845
+          316,
+          962
         ],
         [
-          250,
-          880
-        ],
-        [
-          295,
-          905
-        ],
-        [
-          345,
-          922
+          332,
+          996
         ],
         [
           400,
-          925
+          1002
         ],
         [
-          455,
-          920
+          450,
+          988
         ],
         [
           520,
-          905
+          958
         ],
         [
-          570,
-          885
+          575,
+          930
         ],
         [
           605,
-          850
+          905
         ],
         [
-          625,
-          815
-        ],
-        [
-          660,
-          800
+          640,
+          882
         ],
         [
           1600,
-          800
+          882
         ]
       ],
       "skizze": [
         [
-          250,
-          890
+          262,
+          936
         ],
         [
-          295,
-          915
+          304,
+          936
         ],
         [
-          345,
-          932
+          320,
+          968
+        ],
+        [
+          336,
+          1002
         ],
         [
           400,
-          935
+          1010
         ],
         [
-          455,
-          930
+          452,
+          996
         ],
         [
-          520,
-          915
+          522,
+          966
         ],
         [
-          570,
-          895
+          578,
+          938
         ],
         [
           610,
-          870
+          912
         ],
         [
-          640,
+          645,
+          890
+        ],
+        [
+          700,
           960
         ],
         [
-          800,
+          830,
           1050
         ],
         [
-          900,
+          930,
           1170
         ],
         [
@@ -216,13 +255,22 @@
         ],
         [
           60,
-          1060
+          1070
         ],
         [
-          230,
-          960
+          225,
+          985
         ]
-      ]
+      ],
+      "ausbessern": [
+        [
+          310,
+          896,
+          374,
+          932
+        ]
+      ],
+      "ausbessern_unter": 140
     }
   },
   "ziel": {
@@ -238,24 +286,8 @@
       ]
     },
     "frontal": {
-      "scheitel_y": 327,
-      "kinn_y": 915,
-      "kopf_x": 365,
-      "auge_y": 612,
-      "schulter_y": 1040,
-      "augen_dx": [
-        95,
-        90
-      ],
-      "ausbessern": [
-        [
-          328,
-          908,
-          364,
-          927
-        ]
-      ],
-      "ausbessern_unter": 85
+      "wie": "links",
+      "hinweis": "Keine eigene Frontansicht (Frank 01.12.2026: nur Fotos in einem Stück). Die Grundansicht zeigt das echte Foto der Linksansicht; er schaut darauf in die Kamera."
     },
     "rechts": {
       "gespiegelt_von": "links",
@@ -274,25 +306,21 @@
     "links": {
       "bild": "referenzhelm-portraet-links",
       "ausrichtung": {
-        "dx": -0.0023,
-        "dy": 0.043,
-        "skala": 1.0242
+        "dx": 0.0077,
+        "dy": 0.083,
+        "skala": 1.1794
       }
     },
     "frontal": {
-      "bild": "referenzhelm-portraet-frontal",
-      "ausrichtung": {
-        "dx": -0.0409,
-        "dy": -0.002,
-        "skala": 1.1243
-      }
+      "bild": "referenzhelm-portraet-links",
+      "hinweis": "keine eigene Ansicht, siehe ziel.frontal"
     },
     "rechts": {
       "bild": "referenzhelm-portraet-rechts",
       "ausrichtung": {
-        "dx": -0.0733,
-        "dy": 0.0049,
-        "skala": 0.9517
+        "dx": -0.0533,
+        "dy": 0.0349,
+        "skala": 1.0614
       }
     }
   },
@@ -343,17 +371,43 @@
     "haut_band": 60
   },
   "kragen": {
-    "hinweis": "Gewählte Bilder aus werkzeug/elfenkragen.py (als <ansicht>-kragen.png in den Arbeitsordner kopieren)",
-    "links": "links-elf-4101.png (Variante elf, Seed 4101)",
-    "frontal": "frontal-elfband-6102.png (Variante elfband, Seed 6102)",
-    "rechts": "gespiegelte Linksansicht"
+    "hinweis": "Gewähltes Bild aus werkzeug/elfenkragen.py (als links-kragen.png in den Arbeitsordner kopieren). Gestrickt wird nur der Stoff, der im Foto schon da ist (nur_in_figur); Kopf, Hals und Umriss bleiben das Foto.",
+    "links": "links-elfband-9101.png (Variante elfband, Seed 9101)",
+    "rechts": "gespiegelte Linksansicht",
+    "frontal": "keine eigene Ansicht"
   },
   "rand_links_px": 300,
   "exo_bau": {
-    "hinweis": "Stufe exo: Helmbilder des for42-Funnels (nur gelesen) plus lokal gemalte Mützen. links_px bezieht sich auf das links um rand_links_px erweiterte Bild.",
+    "hinweis": "Stufe exo: Helm (Referenzhelm, mit werkzeug/helm-drehen.py um 20 Grad zur Kamera gedreht, damit sein Winkel zu Fietjes Kopfhaltung passt) plus lokal gemalte Mütze (Bommel nach hinten) und Fanschal (links Union, rechts FC Bayern; werkzeug/muetze-breit.py). links_px bezieht sich auf das links um rand_links_px erweiterte Bild.",
     "funnel": "C:/Users/frank/Projekte/funnel-for42",
     "kopfraum_px": 270,
     "muetzen": {
+      "links": {
+        "bild": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/helm-neu/links/bild-8100.png",
+        "helm": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/helm/links-20.png",
+        "links_px": 205,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          18,
+          26
+        ]
+      },
+      "rechts": {
+        "bild": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/helm-neu/rechts/bild-8200.png",
+        "helm": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/helm/rechts-20.png",
+        "links_px": 217,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          22,
+          30
+        ]
+      }
+    },
+    "muetzen_alt_mit_fellkragen": {
       "links": {
         "bild": "C:/Users/frank/Projekte/bild-lokal/ausgabe/muetze2-links-bommel-rechts/bild-1182398565.png",
         "links_px": 307,
@@ -387,6 +441,20 @@
           25
         ]
       }
+    }
+  },
+  "nicht_verwendet": {
+    "hinweis": "Abgeleitete Frontansicht (werkzeug/frontal-ableiten.py): von Frank am 01.12.2026 verworfen, Werte nur zur Dokumentation.",
+    "ziel_frontal": {
+      "scheitel_y": 327,
+      "kinn_y": 915,
+      "kopf_x": 365,
+      "auge_y": 612,
+      "schulter_y": 1040,
+      "augen_dx": [
+        95,
+        90
+      ]
     }
   }
 }

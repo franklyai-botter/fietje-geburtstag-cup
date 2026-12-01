@@ -62,9 +62,17 @@ def vorbereiten(K, arbeit, ansicht, variante):
     # in der Zone erst alles auf Grund (altes Hemd weg), dann die Kragenform; der Hals direkt unter dem Kinn bleibt als Anhalt stehen
     leer = Image.new("RGB", basis.size, grund)
     unten = zone.point(lambda p: 255 if p > 127 else 0)
-    form = Image.new("L", basis.size, 0)
-    ImageDraw.Draw(form).polygon([tuple(p) for p in q["skizze"]], fill=255)
-    skizze = Image.composite(leer, skizze, Image.composite(unten, Image.new("L", basis.size, 0), unten))
+    in_figur = bool(q.get("nur_in_figur"))
+    if in_figur:
+        # „In einem Stück“ (Frank 01.12.2026): nur die Kleidung des Fotos wird neu gestrickt. Kopf, Hals und der Umriss
+        # der Figur bleiben das Foto; gemalt wird allein dort, wo im Foto schon Stoff ist (Zone ∩ Figur).
+        figur = Image.open(arbeit / f"{ansicht}-alpha.png").convert("L").point(lambda p: 255 if p > 100 else 0)
+        unten = Image.fromarray(np.minimum(np.asarray(unten), np.asarray(figur)))
+        form = unten
+    else:
+        form = Image.new("L", basis.size, 0)
+        ImageDraw.Draw(form).polygon([tuple(p) for p in q["skizze"]], fill=255)
+        skizze = Image.composite(leer, skizze, Image.composite(unten, Image.new("L", basis.size, 0), unten))
     rng = np.random.default_rng(11)
     strick = np.clip(rng.normal(1.0, 0.10, (basis.height, basis.width, 1)), 0.7, 1.3) * np.array(v["farbe"])[None, None, :]
     # Rippen andeuten: senkrechte Streifen, damit das Modell Strick statt glatter Fläche malt
@@ -72,7 +80,15 @@ def vorbereiten(K, arbeit, ansicht, variante):
     strick = Image.fromarray(np.clip(strick * rippen, 0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(1.0))
     formzone = Image.fromarray(np.minimum(np.asarray(form), np.asarray(unten)))
     skizze = Image.composite(strick, skizze, formzone.filter(ImageFilter.GaussianBlur(2)))
-    if v["saum"] == "band":   # rote Blende um den Halsansatz, darunter eine goldene Zackenlinie
+    if v["saum"] == "band" and in_figur:   # rote Blende entlang der Kragenlinie des Fotos, nur auf dem Stoff
+        lage = Image.new("RGB", basis.size)
+        ld = ImageDraw.Draw(lage)
+        linie = [tuple(p) for p in q["kinnlinie"]]
+        ld.rectangle((0, 0) + basis.size, fill=v["farbe"])
+        ld.polygon(linie + [(x, y + 58) for x, y in reversed(linie)], fill=(170, 28, 30))
+        ld.line([(x, y + 58 + (9 if i % 2 else 0)) for i, (x, y) in enumerate(linie)], fill=(222, 180, 80), width=6)
+        skizze = Image.composite(lage, skizze, formzone.filter(ImageFilter.GaussianBlur(1.5)))
+    elif v["saum"] == "band":   # rote Blende um den Halsansatz, darunter eine goldene Zackenlinie
         d = ImageDraw.Draw(skizze)
         oben = [tuple(p) for p in q["skizze"] if p[1] < min(pp[1] for pp in q["skizze"]) + 110]
         oben.sort()
@@ -95,7 +111,7 @@ def vorbereiten(K, arbeit, ansicht, variante):
             d.polygon([(a, y0), (b, y0), ((a + b) / 2, y0 + 95)], fill=v["saum"])
             d.ellipse([(a + b) / 2 - 9, y0 + 92, (a + b) / 2 + 9, y0 + 110], fill=(214, 170, 60))
     # Maske: Zone, nach innen weich (nichts oberhalb der Kinnlinie ändert sich)
-    maske = unten.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(3))
+    maske = unten.filter(ImageFilter.MinFilter(5 if in_figur else 9)).filter(ImageFilter.GaussianBlur(3))
     maske = Image.fromarray(np.minimum(np.asarray(maske), np.asarray(unten)))
     return basis, skizze, maske
 

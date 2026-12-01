@@ -38,19 +38,19 @@
      },
      "ansichten": {
       "links": {
-       "foto": "fietje-links",
-       "exo": "referenzhelm-portraet-links",
+       "foto": "fietje-links-12011920",
+       "exo": "referenzhelm-portraet-links-12011920",
        "ausrichtung": {
-        "dx": -0.0023,
-        "dy": 0.043,
-        "skala": 1.0242,
+        "dx": 0.0077,
+        "dy": 0.083,
+        "skala": 1.1794,
         "drehung": 0.0,
         "fest": true
        },
        "anker": {
         "oben": 0.2795,
         "unten": 1.0,
-        "mx": 0.4058,
+        "mx": 0.3837,
         "x": 0.3742,
         "y": 0.4978,
         "b": 0.3501,
@@ -59,43 +59,43 @@
         "schulter": 0.8889
        }
       },
-      "frontal": {
-       "foto": "fietje-frontal",
-       "exo": "referenzhelm-portraet-frontal",
+      "rechts": {
+       "foto": "fietje-rechts-12011920",
+       "exo": "referenzhelm-portraet-rechts-12011920",
        "ausrichtung": {
-        "dx": -0.0409,
-        "dy": -0.002,
-        "skala": 1.1243,
+        "dx": -0.0533,
+        "dy": 0.0349,
+        "skala": 1.0614,
         "drehung": 0.0,
         "fest": true
        },
        "anker": {
         "oben": 0.2795,
         "unten": 1.0,
-        "mx": 0.3808,
-        "x": 0.35,
-        "y": 0.4956,
-        "b": 0.3466,
-        "kh": 0.5026,
-        "auge": 0.5231,
+        "mx": 0.361,
+        "x": 0.3705,
+        "y": 0.4978,
+        "b": 0.3501,
+        "kh": 0.5077,
+        "auge": 0.5342,
         "schulter": 0.8889
        }
       },
-      "rechts": {
-       "foto": "fietje-rechts",
-       "exo": "referenzhelm-portraet-rechts",
+      "frontal": {
+       "foto": "fietje-links-12011920",
+       "exo": "referenzhelm-portraet-links-12011920",
        "ausrichtung": {
-        "dx": -0.0733,
-        "dy": 0.0049,
-        "skala": 0.9517,
+        "dx": 0.0077,
+        "dy": 0.083,
+        "skala": 1.1794,
         "drehung": 0.0,
         "fest": true
        },
        "anker": {
         "oben": 0.2795,
         "unten": 1.0,
-        "mx": 0.3535,
-        "x": 0.3705,
+        "mx": 0.3837,
+        "x": 0.3742,
         "y": 0.4978,
         "b": 0.3501,
         "kh": 0.5077,
@@ -109,7 +109,7 @@
   }
  },
  "bilder": {
-  "fietje-links": {
+  "fietje-links-12011920": {
    "b": 1900,
    "h": 1170,
    "breiten": [
@@ -119,7 +119,7 @@
    ],
    "grund": "#061419"
   },
-  "fietje-frontal": {
+  "fietje-rechts-12011920": {
    "b": 1900,
    "h": 1170,
    "breiten": [
@@ -129,36 +129,7 @@
    ],
    "grund": "#061419"
   },
-  "fietje-rechts": {
-   "b": 1900,
-   "h": 1170,
-   "breiten": [
-    1900,
-    1188,
-    760
-   ],
-   "grund": "#061419"
-  },
-  "referenzhelm-portraet-frontal": {
-   "b": 1900,
-   "h": 1170,
-   "breiten": [
-    1900,
-    1188,
-    760
-   ],
-   "grund": "#001019",
-   "visier": {
-    "x": 0.3875,
-    "y": 0.5034,
-    "rx": 0.0902,
-    "ry": 0.195,
-    "mx": 0.3873,
-    "my": 0.4732
-   },
-   "licht": "132,203,241"
-  },
-  "referenzhelm-portraet-links": {
+  "referenzhelm-portraet-links-12011920": {
    "b": 1900,
    "h": 1170,
    "breiten": [
@@ -168,16 +139,16 @@
    ],
    "grund": "#00121b",
    "visier": {
-    "x": 0.3395,
-    "y": 0.4981,
-    "rx": 0.0924,
-    "ry": 0.1896,
-    "mx": 0.3245,
-    "my": 0.4687
+    "x": 0.3579,
+    "y": 0.4983,
+    "rx": 0.0853,
+    "ry": 0.1769,
+    "mx": 0.3451,
+    "my": 0.469
    },
    "licht": "121,200,242"
   },
-  "referenzhelm-portraet-rechts": {
+  "referenzhelm-portraet-rechts-12011920": {
    "b": 1900,
    "h": 1170,
    "breiten": [
@@ -187,12 +158,12 @@
    ],
    "grund": "#00161e",
    "visier": {
-    "x": 0.4493,
-    "y": 0.5251,
-    "rx": 0.103,
-    "ry": 0.2052,
-    "mx": 0.4627,
-    "my": 0.4842
+    "x": 0.445,
+    "y": 0.5205,
+    "rx": 0.0992,
+    "ry": 0.1863,
+    "mx": 0.4616,
+    "my": 0.4809
    },
    "licht": "141,198,240"
   }

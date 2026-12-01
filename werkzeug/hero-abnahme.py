@@ -24,6 +24,8 @@ with open(REPO / "images" / "hero" / "figuren.json", encoding="utf-8") as f:
     SOLL = json.load(f)
 FIG = SOLL["saetze"]["a"]["figuren"][0]
 fehler, zeilen = [], []
+# Ansichten mit eigenem Bildpaar (eine Ansicht kann auf das Bildpaar einer anderen zeigen)
+ANSICHTEN = [a for a in ("links", "frontal", "rechts") if not any(FIG["ansichten"][a]["foto"] == FIG["ansichten"][b]["foto"] for b in ("links", "frontal", "rechts")[:("links", "frontal", "rechts").index(a)])]
 
 
 def helm_grenzen(ansicht):
@@ -73,7 +75,7 @@ with sync_playwright() as p:
         namen = sorted({u.rsplit('/', 1)[-1].split('?')[0] for s, u in abrufe})
         zeilen.append(f"<h2>{vp} ({w} × {h}, Bühne {modus})</h2><p class=klein>figuren.json der Seite gleich Repo: {'ja' if gleich else 'NEIN'} · geladene Dateien: {', '.join(namen)}</p>")
         pg.wait_for_timeout(5500)   # Konfetti der Startseite abklingen lassen
-        for ansicht in ("links", "frontal", "rechts"):
+        for ansicht in ANSICHTEN:
             pg.evaluate(f"{K}.heroKopf.test({{auto:false, zeitHalt:true, ansicht:'{ansicht}', band:[-9,-9]}})")
             print(vp, ansicht, "...", flush=True)
             pg.wait_for_function(f"{K}.dataset.ansicht === '{ansicht}'", timeout=40000); pg.wait_for_timeout(1800)

@@ -65,7 +65,7 @@ with sync_playwright() as p:
         check(kopf["breit"] and kopf["hoch"] and kopf["oben"], f"{vp}: Header füllt die volle Breite und die erste Bildschirmhöhe")
         check(kopf["darunter"] and kopf["strecke"], f"{vp}: Kalender steht unter dem Header (nach der gepinnten Strecke)")
         check(kopf["hinweis"] == "KI-generiert" and kopf["titel"] == "Fietjes Adventskalender", f"{vp}: Header mit Titel und Hinweis KI-generiert")
-        check("images/hero/fietje-frontal-" in kopf["bild"], f"{vp}: Header zeigt Fietjes Foto ({kopf['bild'].rsplit('/', 1)[-1]})")
+        check("images/hero/fietje-" in kopf["bild"], f"{vp}: Header zeigt Fietjes Foto ({kopf['bild'].rsplit('/', 1)[-1]})")
         if modus == "gl":
             # Scrollen wandelt das Porträt zum Helm
             pg.evaluate("(() => { const e = document.querySelector('.kopf-buehne'); window.scrollTo({top: (e.offsetHeight - innerHeight) * 0.8, behavior: 'instant'}); })()")
