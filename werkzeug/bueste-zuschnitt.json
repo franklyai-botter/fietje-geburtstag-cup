@@ -5,7 +5,7 @@
       "quelle": "images/advent/tuer-09.jpg",
       "ziel": "images/bueste/fietje-links.webp",
       "auge_links": [335, 458], "auge_rechts": [548, 448],
-      "groesse": 0.8, "dx": -40, "dy": 40
+      "groesse": 1.0, "dx": -40, "dy": 40
     }
   ]
 }
