@@ -1,0 +1,317 @@
+{
+  "hinweis": "Konfiguration für werkzeug/hero-fotos.py. quellen: echte Fotos (nur gelesen), Messpunkte in Quellpixeln; kinnlinie in Leinwandpixeln (1600 x 1170), darunter liegt die Kragenzone. ziel: Lage des Kopfs auf der Leinwand. rechts ist die gespiegelte Linksansicht.",
+  "grund": "#061419",
+  "ziel_ordner": "images/hero",
+  "exo_ordner": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/exo",
+  "breiten": [
+    1600,
+    1000,
+    640
+  ],
+  "qualitaet": 84,
+  "quellen": {
+    "links": {
+      "datei": "C:/Users/frank/Downloads/IMG_5997.jpg",
+      "ausschnitt": [
+        0,
+        45,
+        1179,
+        1225
+      ],
+      "scheitel_y": 110,
+      "kinn_y": 880,
+      "kopf_x": 540,
+      "kinnlinie": [
+        [
+          0,
+          880
+        ],
+        [
+          210,
+          880
+        ],
+        [
+          250,
+          915
+        ],
+        [
+          300,
+          950
+        ],
+        [
+          370,
+          957
+        ],
+        [
+          450,
+          937
+        ],
+        [
+          540,
+          902
+        ],
+        [
+          590,
+          872
+        ],
+        [
+          640,
+          860
+        ],
+        [
+          1600,
+          860
+        ]
+      ],
+      "skizze": [
+        [
+          292,
+          962
+        ],
+        [
+          610,
+          887
+        ],
+        [
+          690,
+          1000
+        ],
+        [
+          900,
+          1100
+        ],
+        [
+          960,
+          1170
+        ],
+        [
+          40,
+          1170
+        ],
+        [
+          140,
+          1085
+        ],
+        [
+          265,
+          1025
+        ]
+      ],
+      "licht": "soft natural daylight from a window on the left, sharp photo",
+      "weich": 0.0,
+      "korn": 1.5
+    },
+    "frontal": {
+      "datei": "C:/Users/frank/Downloads/IMG_5044.HEIC",
+      "ausschnitt": [
+        1000,
+        500,
+        1935,
+        1900
+      ],
+      "scheitel_y": 735,
+      "kinn_y": 1208,
+      "kopf_x": 1658,
+      "kinnlinie": [
+        [
+          0,
+          772
+        ],
+        [
+          236,
+          772
+        ],
+        [
+          262,
+          800
+        ],
+        [
+          270,
+          848
+        ],
+        [
+          302,
+          900
+        ],
+        [
+          350,
+          936
+        ],
+        [
+          400,
+          946
+        ],
+        [
+          450,
+          936
+        ],
+        [
+          498,
+          900
+        ],
+        [
+          530,
+          848
+        ],
+        [
+          546,
+          778
+        ],
+        [
+          575,
+          758
+        ],
+        [
+          1600,
+          758
+        ]
+      ],
+      "skizze": [
+        [
+          280,
+          878
+        ],
+        [
+          304,
+          908
+        ],
+        [
+          350,
+          944
+        ],
+        [
+          400,
+          954
+        ],
+        [
+          450,
+          944
+        ],
+        [
+          496,
+          908
+        ],
+        [
+          520,
+          878
+        ],
+        [
+          560,
+          885
+        ],
+        [
+          585,
+          965
+        ],
+        [
+          760,
+          1060
+        ],
+        [
+          860,
+          1170
+        ],
+        [
+          -60,
+          1170
+        ],
+        [
+          40,
+          1060
+        ],
+        [
+          215,
+          965
+        ],
+        [
+          240,
+          885
+        ]
+      ],
+      "licht": "dim warm indoor evening light, slightly soft phone photo",
+      "weich": 1.6,
+      "korn": 4.0,
+      "aufbereitung": {
+        "gamma": 0.88,
+        "schaerfen": 0.5
+      }
+    }
+  },
+  "ziel": {
+    "links": {
+      "scheitel_y": 327,
+      "kinn_y": 921,
+      "kopf_x": 411,
+      "auge_y": 620,
+      "schulter_y": 1040
+    },
+    "frontal": {
+      "scheitel_y": 327,
+      "kinn_y": 921,
+      "kopf_x": 400,
+      "auge_y": 690,
+      "schulter_y": 1040
+    },
+    "rechts": {
+      "gespiegelt_von": "links",
+      "scheitel_y": 327,
+      "kinn_y": 921,
+      "kopf_x": 404,
+      "auge_y": 620,
+      "schulter_y": 1040
+    }
+  },
+  "exo": {
+    "links": {
+      "bild": "referenzhelm-portraet-links",
+      "feinjustage": {
+        "dx": 0,
+        "dy": 0,
+        "skala": 1
+      }
+    },
+    "frontal": {
+      "bild": "referenzhelm-portraet-frontal",
+      "feinjustage": {
+        "dx": 0,
+        "dy": 0,
+        "skala": 1
+      }
+    },
+    "rechts": {
+      "bild": "referenzhelm-portraet-rechts",
+      "feinjustage": {
+        "dx": 0,
+        "dy": 0,
+        "skala": 1
+      }
+    }
+  },
+  "buehne": {
+    "grund": "#061419",
+    "kante": "#9fe8ff",
+    "scrollhoehe": 2.2,
+    "ki": "KI-generiert",
+    "phasen": {
+      "umVon": 0.04,
+      "umBis": 0.62
+    },
+    "netz": {
+      "farbe": "255,255,255",
+      "deckkraft": 0.4,
+      "knoten": "kristall"
+    }
+  },
+  "platz": {
+    "desktop": {
+      "x": 0.5,
+      "y": 0.54,
+      "kopf": 0.38
+    },
+    "mobil": {
+      "x": 0.5,
+      "y": 0.54,
+      "kopf": 0.36
+    }
+  }
+}

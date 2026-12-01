@@ -1,0 +1,5 @@
+Hero-Kern (Bildpaar-Hero), übernommen aus funnel-for42/vendor/kern
+Stand funnel-for42: 860aab4 2026-11-18
+three 0.174.0 (MIT, Lizenz in three/LICENSE), Dateien aus node_modules/three/build
+Anpassungen: siehe werkzeug/kern-holen.py (im Code mit 'WK:' markiert)
+Beschreibung des Kerns: funnel-vorlage/docs/HERO.md

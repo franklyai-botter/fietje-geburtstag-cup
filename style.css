@@ -1655,148 +1655,126 @@ canvas {
     transform: rotate(-7deg);
 }
 
-/* Scan-Büste (scan-bueste.js): freistehende Figur unten rechts, ohne Rahmen. Fietjes Foto
-   läuft als weiche Vignette aus (keine Freistellmaske), der Agent ist freigestellt; per
-   clip-path an der Scankante getrennt. Das Skript setzt --oben/--unten (Agent),
-   --f-oben/--f-unten (Foto), --scan und --kante (Scankante) und --bueste-weg (Ausweichen).
-   Am Fenster fixiert, damit Scan und Mausspur immer zu sehen sind, fängt aber nie Klicks ab;
-   nur sichtbar, solange der Adventskalender offen ist. Ab 1100 px Fensterbreite steht sie
-   dauerhaft unten rechts (200 bis 260 px breit) und rückt nur so weit nach rechts aus dem
-   Fenster, dass sie kein Türchen, keinen Text und nichts vom Chat verdeckt. Darunter schaut
-   sie nur während des Scrollens halb herein (.herein), gleitet danach hinaus und steht erst
-   am Seitenende ganz da (.ganz). */
-.bueste {
-    --bueste-modus: gast;
-    --bueste-b: 112px;
-    --oben: 0%;
-    --unten: 100%;
-    --f-oben: 0%;
-    --f-unten: 0%;
-    --scan: 0%;
-    --kante: 0;
-    display: none;
-    position: fixed;
-    right: 0;
-    bottom: 0;
-    z-index: 90;
-    width: var(--bueste-b);
-    margin: 0;
-    pointer-events: none;
-    transform: translateX(104%);
-    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-body:has(#slide-advent.active) .bueste {
-    display: block;
-}
-
-/* Foto-Fenster eines Türchens hat Vorrang */
-body:has(#advent-modal.open) .bueste {
-    display: none;
-}
-
-@media (max-width: 1099px) {
-    .bueste.herein {
-        transform: translateX(36%);
-    }
-
-    .bueste.ganz,
-    .bueste.gehalten {
-        transform: none;
-    }
-}
-
-@media (min-width: 1100px) {
-    .bueste {
-        --bueste-modus: rand;
-        --bueste-b: clamp(200px, calc((100vw - 1040px) / 2 + 10px), 260px);
-        right: 4px;
-        transform: translateX(var(--bueste-weg, 0px));
-        transition: transform 0.28s ease-out;
-    }
-}
-
-.bueste-figur {
+/* Hero-Header des Adventskalenders (hero-kopf.js, Kern in kern/hero, dessen Stile in kern/hero/hero.css).
+   Volle Breite, erste Bildschirmhöhe, gepinnte Strecke fürs Umwandeln beim Scrollen (Höhe: buehne.scrollhoehe
+   in images/hero/figuren.json). Die feste Kopfzeile der Seite liegt halb durchsichtig darüber. Nur da,
+   solange der Kalender die offene Seite ist (body.hat-hero-kopf). */
+.hero-kopf {
     position: relative;
-    aspect-ratio: 5 / 6;
-    /* der eingepasste Agent ragt über das Feld hinaus: an den Rändern weich auslaufen lassen */
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 88%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 88%, transparent 100%);
+    width: 100%;
 }
 
-.bueste-figur img, .bueste-figur canvas {
-    position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block;
+.hero-kopf[hidden] {
+    display: none;
 }
-.bueste-figur img:not([src]) { visibility: hidden; } /* Bilder setzt das Skript erst bei Bedarf */
-.bueste-ebene { /* Foto + Agent einer Wahl; zwei Ebenen wechseln sich ab */
-    position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease;
-    -webkit-clip-path: inset(var(--e-oben, 0%) 0 var(--e-unten, 0%) 0); clip-path: inset(var(--e-oben, 0%) 0 var(--e-unten, 0%) 0);
-}
-.bueste-ebene.aktiv { opacity: 1; }
-.bueste.band .bueste-ebene { transition: none; } /* Blickwechsel: Scan-Band statt Überblenden */
-.bueste-foto {
-    -webkit-clip-path: inset(var(--f-oben) 0 var(--f-unten) 0); clip-path: inset(var(--f-oben) 0 var(--f-unten) 0);
-}
-.bueste.spur .bueste-ebene.aktiv .bueste-foto { visibility: hidden; } /* die Mausspur zeichnet das Foto selbst */
-.bueste-agent {
-    position: absolute; inset: 0;
-    -webkit-clip-path: inset(var(--oben) 0 var(--unten) 0); clip-path: inset(var(--oben) 0 var(--unten) 0);
-}
-.bueste-visier { mix-blend-mode: screen; animation: bueste-funkeln 3.4s ease-in-out infinite; }
-.bueste:not(.sichtbar) .bueste-visier { animation-play-state: paused; }
-.bueste-spur { z-index: 1; } /* Mausspur: Foto ohne Spur, Agent in der Spur */
-.bueste-licht { /* Kante und Eiskristalle; das Skript maskiert die Ebene auf den Umriss der Figur */
-    position: absolute; inset: 0; z-index: 2;
-    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
-}
-.bueste-gitter { /* Eiskristalle nur knapp über der Scankante */
-    opacity: var(--kante);
-    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--scan) - 26%), #000 calc(var(--scan) - 3%), #000 var(--scan), transparent calc(var(--scan) + .4%));
-    mask-image: linear-gradient(to bottom, transparent calc(var(--scan) - 26%), #000 calc(var(--scan) - 3%), #000 var(--scan), transparent calc(var(--scan) + .4%));
-}
-.bueste-kante, .bueste-band {
-    position: absolute; left: 0; right: 0; top: var(--scan); height: 3px; margin-top: -1.5px;
-    opacity: var(--kante);
-    background: linear-gradient(90deg, #dff8ff, #fff 50%, #dff8ff);
-    box-shadow: 0 0 6px 2px rgba(150, 228, 255, .95), 0 0 18px 6px rgba(80, 190, 255, .6);
-}
-.bueste-band { top: var(--band-y, 0%); opacity: var(--band, 0); } /* Blickwechsel */
-.bueste-kante::before, .bueste-band::before { /* Lichtschleier über der Kante */
-    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
-    background: linear-gradient(to top, rgba(140, 225, 255, .38), rgba(140, 225, 255, 0));
-}
-@keyframes bueste-funkeln { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
-/* Reduzierte Bewegung: keine Kante, keine Spur, Foto und Agent blenden langsam über */
-.bueste.ruhig { transition: none; }
-.bueste.ruhig .bueste-agent { -webkit-clip-path: none; clip-path: none; opacity: 0; transition: opacity 2.4s ease; }
-.bueste.ruhig .bueste-foto { -webkit-clip-path: none; clip-path: none; transition: opacity 2.4s ease; }
-.bueste.ruhig.zeigt-agent .bueste-agent { opacity: 1; }
-.bueste.ruhig.zeigt-agent .bueste-foto { opacity: 0; }
-.bueste.ruhig .bueste-licht, .bueste.ruhig .bueste-spur { display: none; }
-.bueste.ruhig .bueste-visier { animation: none; }
 
-/* Hinweis nach Art. 50 KI-Verordnung */
-.bueste figcaption {
-    padding: 0 0 5px 2px;
-    text-align: left;
-    font-size: 9px;
-    line-height: 1.2;
-    letter-spacing: 0.05em;
-    white-space: nowrap;
+body.hat-hero-kopf .slides-container {
+    margin-top: 0;
+    align-items: flex-start;
+}
+
+.kopf-buehne.hero {
+    font-family: var(--font-sans);
+}
+
+.kopf-buehne .hero__pin {
+    position: sticky;
+    top: 0;
+}
+
+.kopf-text {
+    position: absolute;
+    z-index: 2;
+    left: clamp(18px, 5vw, 72px);
+    bottom: clamp(64px, 12vh, 120px);
+    max-width: min(460px, 38vw);
+    pointer-events: none;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
+}
+
+.kopf-zeile {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #e8c46a;
+}
+
+.kopf-titel {
+    margin: 0 0 22px;
+    font-family: 'Great Vibes', 'Brush Script MT', cursive;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 5.4vw, 5rem);
+    line-height: 1.02;
+    color: #fff3c4;
+}
+
+.kopf-weiter {
+    pointer-events: auto;
+    min-height: 46px;
+    padding: 0 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(232, 196, 106, 0.85);
+    background: rgba(18, 7, 9, 0.6);
+    color: #fff3c4;
+    font: 600 1rem/1 var(--font-sans);
+    cursor: pointer;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.kopf-weiter:hover,
+.kopf-weiter:focus-visible {
+    background: rgba(200, 16, 46, 0.75);
+    transform: translateY(-1px);
+}
+
+/* Hinweis nach Art. 50 KI-Verordnung: klein, dauerhaft sichtbar (Stelle wie im Kern) */
+.kopf-buehne .hero__ki {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
     color: rgba(255, 243, 196, 0.8);
 }
 
-@media (min-width: 1100px) {
-    .bueste figcaption {
-        padding-left: 14%;
-        font-size: 10.5px;
+@media (max-width: 991px) {
+    .kopf-text {
+        left: 16px;
+        right: 16px;
+        top: 96px;
+        bottom: auto;
+        max-width: none;
+        text-align: center;
+    }
+
+    .kopf-titel {
+        margin-bottom: 0;
+        font-size: clamp(2.2rem, 10vw, 3.2rem);
+    }
+
+    .kopf-zeile {
+        font-size: 0.78rem;
+    }
+
+    /* Knopf unten in die Mitte, über Hinweis und Sperrschalter des Kerns */
+    .kopf-weiter {
+        position: absolute;
+        left: 50%;
+        top: calc(100svh - 96px - 132px);
+        transform: translateX(-50%);
+        white-space: nowrap;
+    }
+
+    .kopf-weiter:hover,
+    .kopf-weiter:focus-visible {
+        transform: translateX(-50%);
     }
 }
 
-/* Ohne Platz daneben steht die Büste am Seitenende ganz da: dort bleibt Platz frei */
-@media (max-width: 1099px) {
-    #slide-advent {
-        padding-bottom: 150px;
+@media (prefers-reduced-motion: reduce) {
+    .kopf-weiter {
+        transition: none;
     }
 }
 

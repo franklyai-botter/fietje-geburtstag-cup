@@ -10,7 +10,7 @@ mkdir -p dist
 for f in *.html *.js *.css _headers; do
   [ -f "$f" ] && cp "$f" dist/
 done
-for d in images fonts deko; do
+for d in images fonts deko kern; do
   [ -d "$d" ] && cp -r "$d" dist/
 done
 echo "dist: $(find dist -type f | wc -l) Dateien"
