@@ -29,7 +29,7 @@ const ADVENT_TUERCHEN = {
     12: { foto: 'tuer-12.jpg', titel: 'Auf dem Eis', text: 'Februar 2018: mitten auf der Eisfläche, die Arme weit ausgebreitet. Platz genug hattest du.' },
     13: { foto: 'tuer-13.jpg', titel: 'Dritter Advent', text: 'Lichterkette, Sofa, Laptop und ein Peace-Zeichen in die Kamera, so wie im Dezember 2023. So gemütlich darf es heute auch werden.' },
     14: { foto: 'tuer-14.jpg', titel: 'Eisbahn', text: 'Februar 2022: Fellkapuze, graue Mütze und hinter dir die Eisbahn. Noch zehn Tage bis Heiligabend!' },
-    15: { foto: 'tuer-15.jpg', titel: 'Wintersonne', text: 'Februar 2020: zwei Mützen, zwei breite Grinsen und dahinter die tief stehende Sonne.' },
+    15: { foto: 'tuer-15.jpg', titel: 'Zunge raus!', text: 'Du und Papey, beide mit der Zunge draußen. Ernst bleiben war noch nie unsere Stärke, und das ist auch gut so.' },
     16: { foto: 'tuer-16.jpg', titel: 'Siegerpose', text: 'Dezember 2020: Zunge raus, Peace-Zeichen und die Figur stolz in der Hand.' },
     17: { foto: 'tuer-17.jpg', titel: 'Kuschelzeit', text: 'Dezember 2023, zwischen den Jahren: eingekuschelt mit dem Teddy, und eine Hand winkt ins Bild.' },
     18: { foto: 'tuer-18.jpg', titel: 'Schneemann bei Nacht', text: 'Einen Tag vor Heiligabend 2021: Es hat geschneit, und der Schneemann neben dir trägt einen roten Eimer als Hut.' },
