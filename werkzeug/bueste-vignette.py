@@ -12,7 +12,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-MITTE = (0.5, 0.45)      # Mitte der Vignette als Anteil von Breite/Höhe (Kopf)
+MITTE = (0.5, 0.48)      # Mitte der Vignette als Anteil von Breite/Höhe (Kopf)
 RADIUS = (0.56, 0.60)    # Halbachsen als Anteil von Breite/Höhe
 DECKEND_BIS = 0.62       # bis hierhin voll deckend, bei 1.0 durchsichtig
 UNTEN = 0.16             # Anteil der Höhe, über den das Bild unten ausläuft

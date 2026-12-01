@@ -367,15 +367,19 @@
          (scan-bueste.js, Bilder in bueste-konfig.js). Steht auf Seitenebene, weil .slide ein transform trägt. -->
     <figure class="bueste" data-scan-bueste>
       <div class="bueste-figur" aria-hidden="true">
-        <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
-        <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
-        <div class="bueste-agent">
-          <img class="bueste-agentbild" alt="" width="600" height="720" decoding="async">
-          <canvas class="bueste-visier"></canvas>
+        <div class="bueste-ebene">
+          <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
+          <div class="bueste-agent"><img class="bueste-agentbild" alt="" decoding="async"><canvas class="bueste-visier"></canvas></div>
         </div>
+        <div class="bueste-ebene">
+          <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
+          <div class="bueste-agent"><img class="bueste-agentbild" alt="" decoding="async"><canvas class="bueste-visier"></canvas></div>
+        </div>
+        <canvas class="bueste-spur"></canvas>
         <div class="bueste-licht">
           <canvas class="bueste-gitter"></canvas>
           <div class="bueste-kante"></div>
+          <div class="bueste-band"></div>
         </div>
       </div>
       <figcaption>KI-generiert</figcaption>
