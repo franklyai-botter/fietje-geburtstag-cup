@@ -16,12 +16,12 @@
 // =====================================================================
 const ADVENT_TUERCHEN = {
     1:  { foto: '', titel: 'Willkommen!', text: 'Hallo Fietje! Ab heute geht jeden Tag ein Türchen auf: ein Foto für dich, dazu manchmal ein Quiz zu Union und Bayern oder ein Spiel aus deinem Fietje-Cup. Viel Spaß!' },
-    2:  { foto: 'tuer-02.jpg', titel: 'Anstoß', text: 'Januar 2019: Der Ball liegt am Mittelkreis, die Arme sind ausgebreitet. So sieht ein Spielmacher aus.' },
+    2:  { foto: 'tuer-02.jpg', titel: 'Malen mit Oma', text: 'Januar 2016: Pinsel, Wasserfarben und Oma an deiner Seite. So entstehen die schönsten Bilder.' },
     3:  { foto: 'tuer-03.jpg', titel: 'Schildkrötenreiter', text: 'Februar 2015: dick eingepackt und stolz oben auf der großen Schildkröte am Brunnen.' },
-    4:  { foto: 'tuer-04.jpg', titel: 'Abendlicht', text: 'Oktober 2022: Du hockst mit einem langen Stock auf der Wiese, hinter dir bricht die Sonne durch die Wolken.' },
+    4:  { foto: 'tuer-04.jpg', titel: 'Kuscheln mit Oma', text: 'Oktober 2019: Kapuze auf, Teddy dabei und Oma ganz nah. Gemütlicher geht es nicht.' },
     5:  { foto: 'tuer-05.jpg', titel: 'Treffen mit dem Schneemann', text: 'Februar 2016: du in der blauen Jacke, hinter dir ein riesiger Schneemann, der in die Kamera winkt.' },
-    6:  { foto: 'tuer-06.jpg', titel: 'Frohen Nikolaus!', text: 'Rote Mützen auf allen Köpfen, so wie am ersten Advent 2017. Heute hoffentlich mit vollem Stiefel. Alles Liebe zum Nikolaustag und einen schönen zweiten Advent!' },
-    7:  { foto: 'tuer-07.jpg', titel: 'Auf Kufen', text: 'Januar 2020: Schlittschuhe an, ein Bein in der Luft und eine Hand sicher an der Bande.' },
+    6:  { foto: 'tuer-06.jpg', titel: 'Frohen Nikolaus!', text: 'Rote Mützen auf allen Köpfen, und Oma ist auch dabei. Heute hoffentlich mit vollem Stiefel. Alles Liebe zum Nikolaustag und einen schönen zweiten Advent!' },
+    7:  { foto: 'tuer-07.jpg', titel: 'Auf Kufen mit Oma', text: 'Januar 2020: Schlittschuhe an, und Oma hält dich an der Bande. Zusammen klappt es auf dem Eis am besten.' },
     8:  { foto: 'tuer-08.jpg', titel: 'Mütze auf', text: 'Februar 2018: graue Strickmütze, dicke Jacke und ein Lächeln vor dem zugefrorenen Wasser.' },
     9:  { foto: 'tuer-09.jpg', titel: 'Dieses Grinsen', text: 'Juli 2024: am Fenster, draußen die Gleise, und du in Rot-Weiß. Die Farben passen ja zu beiden deiner Vereine.' },
     10: { foto: 'tuer-10.jpg', titel: 'Schneemütze', text: 'Februar 2019: Alles ist weiß, sogar der gelbe Hydrant hat eine Schneemütze. Du stehst gut eingepackt dahinter und lachst.' },
