@@ -34,10 +34,10 @@ Körper; danach der Helm im Winkel dieses Fotos.
 
 | Ansicht | Herkunft |
 |---|---|
-| links (zugleich Grundansicht) | **echtes Foto**, `IMG_5997.jpg` (dasselbe Bild wie `images/advent/tuer-09.jpg`), freigestellt. Kopf, Haare, Hals und Umriss sind Pixel für Pixel das Foto |
+| links | **echtes Foto**, `IMG_5997.jpg` (dasselbe Bild wie `images/advent/tuer-09.jpg`), freigestellt. Kopf, Haare und Umriss sind Pixel für Pixel das Foto |
 | rechts | dasselbe echte Foto, **gespiegelt** |
-| frontal | **keine eigene Ansicht.** `ziel.frontal` zeigt mit `"wie": "links"` auf das Bildpaar der Linksansicht (der Kern erwartet drei Namen). Er schaut auf dem Foto in die Kamera |
-| Kleidung | **KI-erzeugt, lokal:** Nur der Stoff, der im Foto schon da ist (das Trikot), ist als Elfenstrick neu gemalt (`nur_in_figur`): dunkelgrün, rote Rippenblende, goldene Kante |
+| frontal | **keine eigene Ansicht.** `ziel.frontal` zeigt in `figuren.json` mit `"wie": "links"` auf das Bildpaar der Linksansicht; `hero-kopf.js` nimmt es heraus, gezeigt werden nur links und rechts |
+| Kleidung | **KI-erzeugt, lokal:** roter Strick-Rollkragen, gemalt nur innerhalb des Umrisses der Figur ab knapp unter dem Kinn (`nur_in_figur`); er bedeckt Hals und Trikot |
 | Helm mit Mütze | KI-erzeugt (Referenzhelm der for42-/NN-Seiten, Mütze lokal gemalt) |
 
 Verworfen (Frank, 01.12.2026): die aus dem Linksfoto abgeleitete Frontansicht
@@ -63,7 +63,7 @@ alten Bilder mit neuen Werten mischen.
 
 ```bash
 python -I werkzeug/hero-fotos.py basis werkzeug/hero-fotos.json <arbeit>          # freistellen, in die Bildgeometrie setzen
-<bild-lokal>/.venv/Scripts/python.exe werkzeug/elfenkragen.py werkzeug/hero-fotos.json <arbeit> --ansicht links --variante elfband --anzahl 3
+<bild-lokal>/.venv/Scripts/python.exe werkzeug/elfenkragen.py werkzeug/hero-fotos.json <arbeit> --ansicht links --variante schlicht --anzahl 3
 #   gewähltes Bild je Ansicht nach <arbeit>/<ansicht>-kragen.png kopieren (Wahl steht in hero-fotos.json, "kragen")
 #   Helm drehen, Mütze und Schal: siehe Abschnitt „Helme im Winkel des Fotos“
 python -I werkzeug/hero-fotos.py exo werkzeug/hero-fotos.json <arbeit>            # Helmbilder mit Mütze, links erweitert
@@ -88,16 +88,29 @@ Vor jedem GPU-Lauf `nvidia-smi` ansehen: nur ein Lauf zugleich (8 GB).
 - Handy: `platz.mobil.kopf` = 0,185. Größer passt die Mütze samt Bommel nicht in 390 px Breite
   (der Bommel hängt je nach Ansicht links oder rechts).
 
-## Elfenstrick
+## Roter Strick-Rollkragen
 
 `werkzeug/elfenkragen.py`, Muster `bild-lokal/muetze.py`: Farbskizze, Inpainting mit Stärke 0,86,
 zweiter Durchgang mit 0,32 für die Maschen, danach Körnung ans Foto angeglichen. Mit
-`quellen.links.nur_in_figur` ist die Maske der Schnitt aus Zone (unterhalb der Kragenlinie des
-Trikots, `kinnlinie`) und Figur: gemalt wird nur auf vorhandenem Stoff.
+`quellen.links.nur_in_figur` ist die Maske der Schnitt aus Zone und Figur: gemalt wird nur
+innerhalb des Umrisses, den das Foto schon hat.
 
-Gewählt: Variante `elfband`, Seed 9101. Erzeugt wurden drei Varianten; ältere Fassungen mit
-Kragen direkt unter dem Kinn (auch schlichte rote Rollkragen) liegen im Arbeitsordner und sind
-verworfen.
+Eingebaut (Wahl Frank, 01.12.2026): roter Strick-Rollkragen, Variante `schlicht`, Seed 9501 aus
+drei Varianten (9500 bis 9502). Die Zone beginnt knapp unter dem Kinn (`kinnlinie`); der
+Rollkragen bedeckt also den Hals. Kopf, Haare und Umriss bleiben das Foto.
+
+Abgelöst: dunkelgrüner Elfenstrick nur auf dem Trikot (Variante `elfband`, Seed 9101; Zone
+`kinnlinie_kragen_des_trikots`, der Hals blieb dort sichtbar). Verworfen: Fassungen mit neu
+gemalten Schultern außerhalb des Umrisses.
+
+## Blick: links und rechts gleich oft
+
+Es gibt zwei Ansichten. `hero-kopf.js` nimmt `frontal` aus den Figuren heraus und führt die
+Ansicht selbst (`blick`, über `setAnsicht` des Kerns; jeder Wechsel läuft als Scan-Band):
+
+- Maus: linke Fensterhälfte links, rechte Fensterhälfte rechts, Hysterese ±6 % um die Mitte.
+- Ohne Mausbewegung (4 s) und auf dem Handy: alle 4,5 s zufällig links oder rechts, nie mehr
+  als zweimal dieselbe in Folge. Auch die Startansicht ist zufällig.
 
 ## Helme im Winkel des Fotos, Mütze, Schal
 
