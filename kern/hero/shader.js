@@ -94,6 +94,7 @@ uniform vec2 uAspA, uAspB;                       // Seitenverhaeltnis Foto, Exo
 uniform vec3 uGrundFA, uGrundEA, uGrundFB, uGrundEB, uGrund, uKante;
 uniform vec2 uStage, uBand, uFenster, uNeig, uMitte;
 uniform float uTime, uSpur, uForce, uFade, uB, uSichtX, uSichtDir, uSichtW;
+uniform float uFrei;                              // WK: 1 = freistehend, Deckkraft aus der Figurmaske statt aus dem Hof
 uniform vec4 uPunkt;                             // Lichtkreis: x,y (px), Radius (px), Staerke
 varying vec2 vS;
 ${NOISE}
@@ -195,7 +196,8 @@ Lage lage(sampler2D tF, sampler2D tT, sampler2D tE, sampler2D tET, vec4 rect, ve
   }
   L.col = mix(foto, exo, m);
   // Rand weich: links nur ohne Spiegel, rechts immer (Seitenansichten schneiden dort die Schulter ab, 15.11.2026)
-  L.a = mix(tf.g, te.g, m) * mix(smoothstep(0.0, RAND_W, uv.x), 1.0, sp) * (1.0 - smoothstep(1.0 - RAND_W, 1.0, uv.x));
+  // WK: freistehend zählt die Figurmaske (B), etwas nach innen gezogen, damit auf hellem Grund kein dunkler Saum bleibt
+  L.a = mix(mix(tf.g, te.g, m), smoothstep(0.45, 0.82, mix(tf.b, te.b, m)), uFrei) * mix(smoothstep(0.0, RAND_W, uv.x), 1.0, sp) * (1.0 - smoothstep(1.0 - RAND_W, 1.0, uv.x));
   L.tiefe = mix(tf.r, te.r, m);
   L.fig = mix(tf.b, te.b, m);
   L.kante = kante * fig;

@@ -352,7 +352,7 @@ export function createHero(el, opt = {}) {
   async function starte() {
     const { Buehne } = await import('./buehne.js');
     if (tot) return;
-    bu = new Buehne(stage, { grund: B.grund, kante: B.kante, netz: B.netz, signete: B.signete, bilder: cfg.bilder, pfad, onVerlust: verloren });
+    bu = new Buehne(stage, { grund: B.grund, kante: B.kante, netz: B.netz, signete: B.signete, bilder: cfg.bilder, pfad, onVerlust: verloren, frei: B.frei /* WK: freistehende Figur */ });
     const L = bezug(bu.W, bu.H, bu.mobil), lay = bu.mobil ? 'mobil' : 'desktop';
     const px = (def, platz) => ((L * platz.kopf) / def.anker.b) * (cfg.bilder[def.foto].b / cfg.bilder[def.foto].h) * bu.dpr;
 

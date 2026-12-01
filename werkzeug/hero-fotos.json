@@ -246,7 +246,16 @@
       "augen_dx": [
         95,
         90
-      ]
+      ],
+      "ausbessern": [
+        [
+          328,
+          908,
+          364,
+          927
+        ]
+      ],
+      "ausbessern_unter": 85
     },
     "rechts": {
       "gespiegelt_von": "links",
@@ -300,7 +309,8 @@
       "farbe": "255,255,255",
       "deckkraft": 0.4,
       "knoten": "kristall"
-    }
+    },
+    "frei": true
   },
   "platz": {
     "desktop": {
@@ -311,7 +321,7 @@
     "mobil": {
       "x": 0.5,
       "y": 0.56,
-      "kopf": 0.3
+      "kopf": 0.185
     }
   },
   "ersatz_frontal_echt": {

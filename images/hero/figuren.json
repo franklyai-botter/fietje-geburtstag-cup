@@ -13,7 +13,8 @@
    "farbe": "255,255,255",
    "deckkraft": 0.4,
    "knoten": "kristall"
-  }
+  },
+  "frei": true
  },
  "satz": "a",
  "saetze": {
@@ -32,7 +33,7 @@
       "mobil": {
        "x": 0.5,
        "y": 0.56,
-       "kopf": 0.3
+       "kopf": 0.185
       }
      },
      "ansichten": {

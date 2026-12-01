@@ -271,6 +271,11 @@ def fertig(K, arbeit):
     for name, z in K["ziel"].items():
         von = z.get("gespiegelt_von")
         rgb = np.array(Image.open(arbeit / f"{von or name}-kragen.png").convert("RGB"))
+        for x0, y0, x1, y1 in z.get("ausbessern") or []:
+            # kleine dunkle Reste der Drehung (Schattenkante unter dem Kinn) aus der Umgebung füllen, kein Bildmodell
+            teil = rgb[y0:y1, x0:x1]
+            dunkel = (teil @ np.array([0.299, 0.587, 0.114]) < z.get("ausbessern_unter", 105)).astype(np.uint8)
+            rgb[y0:y1, x0:x1] = cv2.inpaint(teil, cv2.dilate(dunkel, np.ones((5, 5), np.uint8)), 5, cv2.INPAINT_TELEA)
         auslauf = np.clip(np.arange(B) / AUSLAUF_PX, 0, 1).astype(np.float32)
         if von:
             rgb = rgb[:, ::-1]; auslauf = auslauf[::-1]
@@ -303,7 +308,8 @@ def fertig(K, arbeit):
         schreibe(np.round(np.clip(karte, 0, 1) * 255).astype(np.uint8), ziel / f"{datei}-tiefe.webp", verlustfrei=True)
         hb, hh = round(480 * BA / B), round(H * 480 / B)
         rgba = np.zeros((hh, hb, 4), np.uint8)
-        rgba[..., 3] = np.round(cv2.resize(hof, (hb, hh), interpolation=cv2.INTER_AREA) * 255)
+        # freistehend (buehne.frei): das Standbild bekommt die enge Figurmaske, sonst stünde ein dunkler Hof auf der Seite
+        rgba[..., 3] = np.round(cv2.resize(alpha if K["buehne"].get("frei") else hof, (hb, hh), interpolation=cv2.INTER_AREA) * 255)
         schreibe(rgba, ziel / f"{datei}-hof.webp", 80, "RGBA")
         register[datei] = {"b": BA, "h": H, "breiten": breiten, "grund": K["grund"]}
         kopf = (z["kinn_y"] - z["scheitel_y"]) / H

@@ -6,13 +6,19 @@ Stand 01.12.2026.
 NN-Helm mit Weihnachtsmütze: volle Breite, erste Bildschirmhöhe, Mausspur legt den Helm frei, die
 Figur schaut der Maus nach (links, frontal, rechts, Wechsel als Scan-Band), Leerlauf-Scan,
 Scrollen wandelt das Porträt zum Helm (gepinnte Strecke), danach folgt der Kalender. Die frühere
-kleine Scan-Büste unten rechts ist entfernt. Beschreibung des Kerns: `funnel-vorlage/docs/HERO.md`.
+kleine Scan-Büste unten rechts ist entfernt.
+
+**Freistehend:** Der Header hat keine eigene Bühnenfläche und keinen Rahmen. Mit `buehne.frei`
+ist das WebGL-Canvas durchsichtig, der Grund-Shader zeichnet nichts, die Figur bekommt ihre
+Deckkraft aus der Figurmaske (Kanal B der `-tiefe`-Karte). Fietje steht als Elf auf dem
+Seitenhintergrund; Mütze und Bommel dürfen über jeden Rand der Figur hinaus. Das Netz im
+Hintergrund entfällt damit, die Eiskristalle laufen nur im Visier. Beschreibung des Kerns: `funnel-vorlage/docs/HERO.md`.
 
 ## Was wo liegt
 
 | Datei | Inhalt | Herkunft |
 |---|---|---|
-| `kern/hero/`, `kern/netz/`, `kern/three/` | Hero-Kern, Netz mit Eiskristallen, three 0.174.0 (MIT, `kern/three/LICENSE`) | unverändert aus `for42-waihnachtskalender/public/kern` (dort `werkzeug/kern-holen.py`, Anpassungen mit `WK:` markiert), Stand in `kern/HERKUNFT.txt` |
+| `kern/hero/`, `kern/netz/`, `kern/three/` | Hero-Kern, Netz mit Eiskristallen, three 0.174.0 (MIT, `kern/three/LICENSE`) | unverändert aus `for42-waihnachtskalender/public/kern`, Stand `94425cb` (dort `werkzeug/kern-holen.py`; vier Anpassungen am Kern, im Code mit `WK:` markiert: three als lokale Datei, Eiskristall-Knoten zweimal, `frei` für die freistehende Figur), Stand in `kern/HERKUNFT.txt` |
 | `hero-kopf.js` | Einfassung: Header nur, solange der Kalender offen ist; Knopf „Zum Kalender“ | eigen |
 | `style.css`, Abschnitt „Hero-Header“ | Lage, Text, Knopf | eigen |
 | `images/hero/` | Fotos, Helmbilder, Karten (`-hof`, `-tiefe`, `-visier`), `figuren.json` | `werkzeug/hero-fotos.py` |
@@ -64,7 +70,10 @@ Vor jedem GPU-Lauf `nvidia-smi` ansehen: nur ein Lauf zugleich (8 GB).
   Grundfarbe, Karten mit Null). Grund: Der Kern zeichnet den Helm nur innerhalb der Fläche des
   Fotos; Zipfel und Bommel der Mütze ragen links über den alten Bildrand hinaus und wurden
   abgeschnitten. Breiten 1900, 1188, 760.
-- Der Hintergrund der Fotos ist exakt die Bühnenfarbe (`#061419`), es gibt keine sichtbare Kante.
+- Der Hintergrund der Fotos ist einfarbig (`#061419`); gezeichnet wird er nicht, weil die Figur
+  freisteht. Die `-hof`-Maske (Standbild ohne WebGL) ist deshalb die enge Figurmaske.
+- Handy: `platz.mobil.kopf` = 0,185. Größer passt die Mütze samt Bommel nicht in 390 px Breite
+  (der Bommel hängt je nach Ansicht links oder rechts).
 
 ## Elfenkragen
 

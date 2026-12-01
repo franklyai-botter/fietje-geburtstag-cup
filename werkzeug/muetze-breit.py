@@ -33,12 +33,26 @@ HUT = ("photorealistic red Santa Claus hat with white fur trim worn on a glossy 
 KRAGEN = ("close-up of real fluffy white faux fur with long soft hairs, Santa hat fur trim and simple fur collar on a white robot, {blick}, photorealistic, "
           "studio photo, dark navy background")
 NEGATIV = "text, watermark, logo, cartoon, illustration, deformed, blurry, lowres, extra head"
+# Fietje (Frank 01.12.2026): kein Fellkragen am Helm. Linksansicht Fanschal in den Farben von Union Berlin, Rechtsansicht
+# in den Farben des FC Bayern, frontal nichts. Nur Vereinsfarben und Strickmuster: keine Wappen, keine Schrift.
+RAND_FELL = ("close-up of real fluffy white faux fur with long soft hairs, Santa hat fur trim and white pompom, {blick}, photorealistic, "
+             "studio photo, dark navy background")
+SCHAL = {
+    "union": ("photorealistic knitted football fan scarf wrapped around the neck of a glossy white robot, bold red and white block stripes, "
+              "chunky wool knit, one end hanging down over the chest with white fringe tassels, {blick}, studio photo, dark navy background"),
+    "bayern": ("photorealistic knitted football fan scarf wrapped around the neck of a glossy white robot, deep red wool with narrow white stripes "
+               "and a thin blue and white trim line, chunky wool knit, one end hanging down over the chest with red fringe tassels, {blick}, "
+               "studio photo, dark navy background"),
+}
+SCHAL_NEGATIV = NEGATIV + ", letters, words, crest, emblem, badge, fur"
+SCHAL_FARBEN = {"union": [(196, 24, 30), (236, 236, 232)], "bayern": [(176, 14, 30), (176, 14, 30), (176, 14, 30), (236, 236, 232)]}
 KOPFRAUM = 270          # Pixel Hintergrund, die über dem Bild ergänzt werden
 B, H = 832, 1024        # Ausgabegröße (SDXL)
 
 
-def vorbereiten(ansicht, bommel="links", rand=300, ziel=None, versatz=90):
-    src = Image.open(ORDNER / "eingabe" / f"helm-{ansicht}.png").convert("RGB")
+def vorbereiten(ansicht, bommel="links", rand=300, ziel=None, versatz=90, eingabe=None, schal=None):
+    """schal: None = Fellkragen wie im Original; "kein" = weder Fell noch Schal; "union" / "bayern" = Fanschal."""
+    src = Image.open(eingabe or ORDNER / "eingabe" / f"helm-{ansicht}.png").convert("RGB")
     a = np.asarray(src).astype(int)
     grund = a[5:40, -200:-5].reshape(-1, 3).mean(0)
     breit = Image.new("RGB", (src.width + rand, src.height), tuple(int(c) for c in grund))   # links Platz für den Bommel
@@ -103,7 +117,7 @@ def vorbereiten(ansicht, bommel="links", rand=300, ziel=None, versatz=90):
     # Skizze: Rot glatt, Weiß mit Fellstruktur (Rauschen + Schatten), damit das Modell Fell statt Fläche malt
     weisslage = Image.new("L", (B, H), 0)
     wd = ImageDraw.Draw(weisslage)
-    for e in (rand, bommel_ell, kr):
+    for e in (rand, bommel_ell) + ((kr,) if schal is None else ()):
         wd.ellipse(e, fill=255)
     rng = np.random.default_rng(7)
     fell = np.clip(rng.normal(225, 22, (H, B)), 150, 255).astype("uint8")
@@ -120,8 +134,31 @@ def vorbereiten(ansicht, bommel="links", rand=300, ziel=None, versatz=90):
         return m.filter(ImageFilter.MaxFilter(wachsen)).filter(ImageFilter.GaussianBlur(weich))
 
     hut = maske_aus([("poly", koerper), ("ell", rand), ("ell", bommel_ell)], 31, 10)
-    fellmaske = maske_aus([("ell", rand), ("ell", bommel_ell), ("ell", kr)], 25, 8)
-    return skizze, hut, fellmaske
+    fellmaske = maske_aus([("ell", rand), ("ell", bommel_ell)] + ([("ell", kr)] if schal is None else []), 25, 8)
+    schalmaske = None
+    if schal in SCHAL:
+        # Skizze: Wickel um den Hals (Ellipse) und ein Ende, das über die Brust hängt; Blockstreifen quer zur Laufrichtung
+        seite = -1 if bommel == "rechts" else 1          # das Ende hängt auf der Seite, zu der die Figur schaut
+        wickel = (hx - kb * 0.60, hy - kb * 0.17, hx + kb * 0.60, hy + kb * 0.22)
+        ex = hx + seite * kb * 0.22
+        ende = [(ex - kb * 0.17, hy + kb * 0.04), (ex + kb * 0.17, hy + kb * 0.04), (ex + kb * 0.20, H - 6), (ex - kb * 0.20, H - 6)]
+        form = Image.new("L", (B, H), 0)
+        fd = ImageDraw.Draw(form)
+        fd.ellipse(wickel, fill=255); fd.polygon(ende, fill=255)
+        farben = SCHAL_FARBEN[schal]
+        streifen = Image.new("RGB", (B, H))
+        sd = ImageDraw.Draw(streifen)
+        bw = max(18, int(kb * 0.13))
+        for i, x0 in enumerate(range(0, B, bw)):          # am Hals stehen die Blöcke nebeneinander ...
+            sd.rectangle((x0, 0, x0 + bw, int(hy + kb * 0.22)), fill=farben[i % len(farben)])
+        for i, y0 in enumerate(range(int(hy + kb * 0.22), H, bw)):   # ... am hängenden Ende übereinander
+            sd.rectangle((0, y0, B, y0 + bw), fill=farben[i % len(farben)])
+        rng2 = np.random.default_rng(5)
+        korn = np.clip(rng2.normal(1.0, 0.07, (H, B, 1)), 0.8, 1.2)
+        streifen = Image.fromarray(np.clip(np.asarray(streifen) * korn, 0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(1.0))
+        skizze = Image.composite(streifen, skizze, form.filter(ImageFilter.GaussianBlur(2)))
+        schalmaske = form.filter(ImageFilter.MaxFilter(33)).filter(ImageFilter.GaussianBlur(9))
+    return skizze, hut, fellmaske, schalmaske
 
 
 def main():
@@ -135,11 +172,16 @@ def main():
     a.add_argument("--versatz", type=int, default=90)
     a.add_argument("--ziel", required=True)
     a.add_argument("--seed", type=int)
+    a.add_argument("--eingabe")                                  # eigenes Helmbild (z. B. vorgedreht mit helm-drehen.py)
+    a.add_argument("--schal", choices=["kein", "union", "bayern"])  # ohne Angabe: Fellkragen wie im Original
+    a.add_argument("--name")
     x = a.parse_args()
 
-    ziel = Path(x.ziel) / f"muetze-{x.ansicht}"
+    ziel = Path(x.ziel) / (x.name or f"muetze-{x.ansicht}")
     ziel.mkdir(parents=True, exist_ok=True)
-    bild, hut, kragen = vorbereiten(x.ansicht, x.bommel, x.rand, ziel, x.versatz)
+    bild, hut, kragen, schalmaske = vorbereiten(x.ansicht, x.bommel, x.rand, ziel, x.versatz, x.eingabe, x.schal)
+    if schalmaske is not None:
+        schalmaske.save(ziel / "_maske-schal.png")
     bild.save(ziel / "_eingabe.png")
     hut.save(ziel / "_maske-hut.png")
     kragen.save(ziel / "_maske-kragen.png")
@@ -156,9 +198,9 @@ def main():
     pipe.enable_model_cpu_offload()
     blick = BLICK[x.ansicht]
 
-    def male(basis, maske, prompt, seed, staerke):
+    def male(basis, maske, prompt, seed, staerke, negativ=NEGATIV):
         g = torch.Generator("cpu").manual_seed(seed)
-        out = pipe(prompt=prompt.format(blick=blick, seite=("right" if x.bommel == "rechts" else "left")), negative_prompt=NEGATIV, image=basis, mask_image=maske,
+        out = pipe(prompt=prompt.format(blick=blick, seite=("right" if x.bommel == "rechts" else "left")), negative_prompt=negativ, image=basis, mask_image=maske,
                    width=B, height=H, strength=staerke, num_inference_steps=35, guidance_scale=6.0,
                    generator=g).images[0]
         m = np.asarray(maske).astype(float)[..., None] / 255.0
@@ -169,7 +211,9 @@ def main():
     for i in range(x.anzahl):
         seed = x.seed + i if x.seed is not None else random.randrange(2**31)
         mit_hut = male(bild, hut, HUT, seed, x.staerke)          # Schritt 1: Mütze (Form aus der Skizze)
-        fertig = male(mit_hut, kragen, KRAGEN, seed + 1, 0.86)   # Schritt 2: Fell an Rand, Bommel, Kragen
+        fertig = male(mit_hut, kragen, KRAGEN if x.schal is None else RAND_FELL, seed + 1, 0.86)   # Schritt 2: Fell an Rand und Bommel (ohne --schal auch Kragen)
+        if schalmaske is not None:                                # Schritt 3: Fanschal
+            fertig = male(fertig, schalmaske, SCHAL[x.schal], seed + 2, 0.9, SCHAL_NEGATIV)
         fertig.save(ziel / f"bild-{seed}.png")
         print(f"{i + 1}/{x.anzahl} bild-{seed}.png", flush=True)
 

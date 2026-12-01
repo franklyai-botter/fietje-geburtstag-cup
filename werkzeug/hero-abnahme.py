@@ -60,7 +60,9 @@ with sync_playwright() as p:
         pg.goto(BASE + "?advent=2026-12-10", wait_until="networkidle")
         pg.wait_for_function(f"{K}.heroKopf && true")
         modus = pg.evaluate(f"{K}.heroKopf.bereit")
-        pg.evaluate(f"{K}.heroKopf.komplett")
+        print(vp, "Bühne", modus, flush=True)
+        pg.evaluate(f"{K}.heroKopf.komplett.then(() => 1)")
+        print(vp, "alle Ansichten geladen", flush=True)
         pg.wait_for_function("document.querySelector('.kopf-buehne').classList.contains('hero--gedeckt')", timeout=30000)
         # lädt die Seite den aktuellen Stand?
         ist = pg.evaluate("fetch('images/hero/figuren.json', {cache: 'no-cache'}).then(r => r.json()).then(j => (window.__kopfFiguren = j))")
@@ -73,7 +75,8 @@ with sync_playwright() as p:
         pg.wait_for_timeout(5500)   # Konfetti der Startseite abklingen lassen
         for ansicht in ("links", "frontal", "rechts"):
             pg.evaluate(f"{K}.heroKopf.test({{auto:false, zeitHalt:true, ansicht:'{ansicht}', band:[-9,-9]}})")
-            pg.wait_for_function(f"{K}.dataset.ansicht === '{ansicht}'", timeout=20000); pg.wait_for_timeout(1800)
+            print(vp, ansicht, "...", flush=True)
+            pg.wait_for_function(f"{K}.dataset.ansicht === '{ansicht}'", timeout=40000); pg.wait_for_timeout(1800)
             g = pg.evaluate(RECHTECK, ansicht)
             # Ausschnitt: von über der Mütze bis unter die Schultern, um die Kopfmitte
             kx, kh = g["foto"]["x"] + g["anker"]["x"] * g["foto"]["w"], g["kopf"]

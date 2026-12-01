@@ -1673,8 +1673,15 @@ body.hat-hero-kopf .slides-container {
     align-items: flex-start;
 }
 
+/* Freistehend (buehne.frei): keine Bühnenfläche, kein Rahmen. Das WebGL-Canvas ist durchsichtig, Fietje steht
+   auf dem Seitenhintergrund; Mütze und Bommel dürfen über jeden Rand der Figur hinaus. */
 .kopf-buehne.hero {
     font-family: var(--font-sans);
+    background: transparent;
+}
+
+.kopf-buehne .hero__buehne::before {
+    content: none;
 }
 
 .kopf-buehne .hero__pin {

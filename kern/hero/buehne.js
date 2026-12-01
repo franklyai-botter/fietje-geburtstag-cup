@@ -32,11 +32,11 @@ export class Buehne {
     this.opt = opt;
     this.bilder = opt.bilder;
     this.pfad = opt.pfad || '/bilder/';
-    const r = this.renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance' });
+    const r = this.renderer = new WebGLRenderer({ antialias: false, alpha: !!opt.frei /* WK */, premultipliedAlpha: true, powerPreference: 'high-performance' });
     r.outputColorSpace = LinearSRGBColorSpace; // keine Umrechnung, Farben bleiben wie in der Datei
     this.grund = farbeRoh(opt.grund || '#061419');
     this.kante = farbeRoh(opt.kante || '#6feff5');
-    r.setClearColor(new Color().setRGB(this.grund.x, this.grund.y, this.grund.z, LinearSRGBColorSpace), 1);
+    r.setClearColor(new Color().setRGB(this.grund.x, this.grund.y, this.grund.z, LinearSRGBColorSpace), opt.frei ? 0 : 1);   // WK: freistehend ohne Fläche
     const c = this.canvas = r.domElement;
     c.className = opt.klasse || 'hero__canvas';
     c.setAttribute('aria-hidden', 'true');
@@ -83,6 +83,7 @@ export class Buehne {
     });
     const bg = new Mesh(this.quadGeo, this.grundMat);
     bg.frustumCulled = false; bg.renderOrder = -100;
+    bg.visible = !opt.frei;   // WK: freistehend zeichnet der Grund-Shader nichts
     this.szene.add(bg);
     this.figGeo = new PlaneGeometry(1, 1);
     this.figuren = [];
@@ -293,6 +294,7 @@ export class Figur {
       uFenster: { value: new Vector2(-FERN, FERN) }, uNeig: { value: new Vector2(0, 0) }, uMitte: buehne.grundMat.uniforms.uMitte,
       uTime: { value: 0 }, uSpur: { value: 1 }, uForce: { value: 0 }, uFade: { value: 1 }, uB: { value: 0 },
       uSichtX: { value: 0 }, uSichtDir: { value: 1 }, uSichtW: { value: 100 }, uPunkt: { value: new Vector4(0, 0, 1, 0) },
+      uFrei: { value: buehne.opt.frei ? 1 : 0 },   // WK
     };
     this.mat = new ShaderMaterial({
       vertexShader: FIGUR_VERT, fragmentShader: FIGUR_FRAG, uniforms: this.U,
