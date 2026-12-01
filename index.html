@@ -292,21 +292,6 @@
                     <svg class="advent-schneehuegel" focusable="false"><use href="#schneehuegel"></use></svg>
                     <svg class="advent-geschenk" focusable="false"><use href="#geschenk"></use></svg>
                 </div>
-
-                <!-- Scan-Büste in der Ecke: Fietjes Foto wird zum Weihnachts-KI-Agenten und zurück (scan-bueste.js, Bilder und Visierwerte in bueste-konfig.js) -->
-                <figure class="bueste" data-scan-bueste>
-                    <div class="bueste-rahmen" aria-hidden="true">
-                        <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
-                        <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
-                        <div class="bueste-agent">
-                            <img class="bueste-agentbild" alt="" width="600" height="720" decoding="async">
-                            <canvas class="bueste-visier"></canvas>
-                        </div>
-                        <canvas class="bueste-gitter"></canvas>
-                        <div class="bueste-kante"></div>
-                    </div>
-                    <figcaption>KI-generiert</figcaption>
-                </figure>
             </div>
 
             <!-- Derselbe Live-Chat wie auf der Chat-Seite; advent.js hängt ihn hier ein, solange der Kalender offen ist -->
@@ -377,6 +362,25 @@
     </div>
 
     <!-- Adventskalender: Türchen-Inhalt -->
+    <!-- Scan-Büste: freistehende Figur unten rechts, am Fenster fixiert, nur solange der Adventskalender
+         offen ist. Fietjes Foto wird zum Weihnachts-KI-Agenten und zurück; der Scan hängt am Scrollen
+         (scan-bueste.js, Bilder in bueste-konfig.js). Steht auf Seitenebene, weil .slide ein transform trägt. -->
+    <figure class="bueste" data-scan-bueste>
+      <div class="bueste-figur" aria-hidden="true">
+        <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
+        <img class="bueste-foto" alt="" width="600" height="720" decoding="async">
+        <div class="bueste-agent">
+          <img class="bueste-agentbild" alt="" width="600" height="720" decoding="async">
+          <canvas class="bueste-visier"></canvas>
+        </div>
+        <div class="bueste-licht">
+          <canvas class="bueste-gitter"></canvas>
+          <div class="bueste-kante"></div>
+        </div>
+      </div>
+      <figcaption>KI-generiert</figcaption>
+    </figure>
+
     <div class="advent-modal" id="advent-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Türchen">
         <div class="advent-modal-card">
             <button type="button" class="advent-modal-close" id="advent-modal-close" aria-label="Schließen">&times;</button>

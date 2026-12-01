@@ -51,22 +51,30 @@ with sync_playwright() as p:
         check(spalten == (4 if vp == "phone" else 6), f"{vp}: {spalten} Spalten")
         check(pg.evaluate("document.fonts.check(\"40px 'Great Vibes'\")"), f"{vp}: Schrift Great Vibes geladen")
         check(pg.evaluate("document.querySelectorAll('#advent-deko-sprite symbol').length") >= 11, f"{vp}: Deko-Sprite eingebettet")
-        # Scan-Büste in der Ecke (scan-bueste.js): da, im Rahmen, verdeckt kein Türchen, Hinweis sichtbar
-        pg.evaluate("document.querySelector('[data-scan-bueste]').scrollIntoView({block: 'end', behavior: 'instant'})"); pg.wait_for_timeout(600)
+        # Scan-Büste (scan-bueste.js): freistehend, am Fenster fixiert, verdeckt kein Türchen, Hinweis sichtbar.
+        # Mit freiem Rand (Desktop) steht sie dauerhaft daneben; ohne Rand (Handy) ist sie in Ruhe hinausgeglitten.
+        pg.evaluate("window.scrollTo({top: 300, behavior: 'instant'})"); pg.wait_for_timeout(1800)
         bueste = pg.evaluate("""(async () => { const e = document.querySelector('[data-scan-bueste]'); const b = e.getBoundingClientRect();
-            const r = document.querySelector('.advent-rahmen').getBoundingClientRect();
-            const frei = [...document.querySelectorAll('.advent-door')].every(d => { const t = d.getBoundingClientRect(); return t.bottom <= b.top || t.right <= b.left; });
+            const frei = [...document.querySelectorAll('.advent-door')].every(d => { const t = d.getBoundingClientRect(); return t.bottom <= b.top || t.right <= b.left || b.left >= innerWidth; });
+            const gast = e.scanBueste.stand().gast, draussen = b.left >= innerWidth - 1;
             await e.scanBueste.halte(0.5);
-            return { imRahmen: b.left >= r.left && b.right <= r.right && b.bottom <= r.bottom, frei, breite: b.width,
+            return { fixiert: getComputedStyle(e).position === 'fixed', frei, gast, draussen, breite: b.width,
+                     ohneRahmen: getComputedStyle(e.querySelector('.bueste-figur')).borderTopWidth === '0px',
                      zustand: e.getAttribute('data-zustand'), hinweis: e.querySelector('figcaption').textContent.trim(),
                      stand: e.scanBueste.stand(), bilder: [...e.querySelectorAll('img')].map(i => i.getAttribute('src')).filter(Boolean) }; })()""")
-        check(bueste["imRahmen"] and bueste["frei"], f"{vp}: Scan-Büste liegt im Rahmen und verdeckt kein Türchen")
-        check(bueste["breite"] >= 100 and bueste["zustand"] == "agent" and bueste["hinweis"] == "KI-generiert", f"{vp}: Scan-Büste zeigt den Agenten, Hinweis KI-generiert")
+        check(bueste["fixiert"] and bueste["frei"] and bueste["ohneRahmen"], f"{vp}: Scan-Büste steht frei am Fensterrand und verdeckt kein Türchen")
+        check(bueste["gast"] == (vp == "phone") and bueste["draussen"] == (vp == "phone"), f"{vp}: Büste {'in Ruhe hinausgeglitten' if vp == 'phone' else 'im freien Rand'}")
+        check(bueste["breite"] >= 108 and bueste["zustand"] == "agent" and bueste["hinweis"] == "KI-generiert", f"{vp}: Scan-Büste zeigt den Agenten, Hinweis KI-generiert")
         pg.wait_for_function("[...document.querySelectorAll('[data-scan-bueste] img[src]')].every(i => i.complete && i.naturalWidth === 600)")
         # Personen und Ansichten stehen in bueste-konfig.js; Fietje hat nur die Ansicht links
         check(bueste["bilder"] == ["images/bueste/fietje-links.webp", "images/bueste/agent-links.webp"], f"{vp}: Büstenbilder geladen (600 px breit)")
         check(bueste["stand"]["person"] == "fietje" and bueste["stand"]["ansicht"] == "links", f"{vp}: Büste zeigt Fietje, Ansicht links")
-        pg.evaluate("document.querySelector('[data-scan-bueste]').scanBueste.weiter(); window.scrollTo({top: 0, behavior: 'instant'})")
+        # Scrollen schiebt den Scan weiter
+        pg.evaluate("document.querySelector('[data-scan-bueste]').scanBueste.halte(0).then(() => document.querySelector('[data-scan-bueste]').scanBueste.weiter())"); pg.wait_for_timeout(200)
+        pg.mouse.move(200, 400); pg.mouse.wheel(0, 200); pg.wait_for_timeout(300)
+        nach = pg.evaluate("document.querySelector('[data-scan-bueste]').scanBueste.stand()")
+        check(0.1 < nach["phase"] < 0.3 and nach["linie"] != "0.00%", f"{vp}: Scrollen schiebt die Scankante weiter (Phase {nach['phase']:.2f}, Kante {nach['linie']})")
+        pg.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
         pg.screenshot(path=f"{OUT}/advent_{vp}_grid.png", full_page=True)
 
         # Chat unter dem Kalender: dieselbe Fläche, kein Duplikat

@@ -1,4 +1,7 @@
-"""Erzeugt das Bild des Weihnachts-KI-Agenten für die Scan-Büste – nur aus Text.
+"""NICHT GENUTZT (Stand 01.12.2026): Die Gemini-API lehnte jeden Bildaufruf mit HTTP 402 ab
+(Guthaben leer). Die Agentenbilder kommen aus der lokalen Erzeugung, siehe bueste-prompt.md.
+
+Erzeugt das Bild des Weihnachts-KI-Agenten für die Scan-Büste – nur aus Text.
 
 Es wird KEIN Foto an die API geschickt (Datenschutz). Der Schlüssel kommt aus der
 Windows-Benutzervariable GEMINI_API_KEY und wird weder ausgegeben noch gespeichert.

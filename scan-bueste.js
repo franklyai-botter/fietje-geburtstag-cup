@@ -1,21 +1,24 @@
-// Scan-Büste: ein Foto wird von einer leuchtenden Scankante in den Weihnachts-KI-Agenten
-// verwandelt und wieder zurück. Leichte eigene Fassung (kein WebGL): zwei Bilder übereinander,
-// Freilegen per clip-path, Eiskristall-Gitter als einmal gezeichnetes Canvas, das eine
-// CSS-Maske an der Scankante sichtbar macht. Pro Bild setzt das Skript nur CSS-Variablen.
+// Scan-Büste: eine freigestellte Figur (Foto) wird von einer leuchtenden Scankante in den
+// Weihnachts-KI-Agenten verwandelt und wieder zurück. Leichte eigene Fassung (kein WebGL):
+// zwei freigestellte Bilder übereinander, Freilegen per clip-path, Eiskristall-Gitter als
+// einmal gezeichnetes Canvas, das eine CSS-Maske an der Scankante sichtbar macht. Kante und
+// Kristalle sind auf den Umriss der Figur maskiert. Pro Bild setzt das Skript nur CSS-Variablen.
 //
-// Ablauf: Ein voller Durchlauf = Foto -> Agent -> Foto. Er läuft mit dem Scrollen mit,
-// solange die Büste sichtbar ist, und im Leerlauf alle ~5 s von selbst. Nach jedem vollen
-// Durchlauf kommt zufällig die nächste Person und Ansicht (nie dieselbe Person zweimal
-// hintereinander). Personen, Ansichten, Agentenbilder und Visierwerte: bueste-konfig.js
-// (window.SCAN_BUESTE), muss vor diesem Skript geladen sein.
-// Mit prefers-reduced-motion läuft nichts: Foto und Agent blenden langsam über.
+// Ablauf: Ein voller Durchlauf = Foto -> Agent -> Foto. Die Büste ist am Fenster fixiert;
+// jedes Scrollen der Seite (hinauf oder hinunter) schiebt die Scankante um den Scrollweg
+// weiter, im Leerlauf läuft alle ~5 s ein Durchlauf von selbst. Nach jedem vollen Durchlauf
+// kommt zufällig die nächste Person und Ansicht (nie dieselbe Person zweimal hintereinander).
+// Personen, Ansichten, Agentenbilder und Visiermasken: bueste-konfig.js (window.SCAN_BUESTE),
+// muss vor diesem Skript geladen sein. Wo neben dem Inhalt kein freier Rand ist
+// (--bueste-modus: gast), schaut die Büste nur beim Scrollen halb herein und steht am
+// Seitenende ganz da. Mit prefers-reduced-motion läuft nichts: Foto und Agent blenden über.
 (function () {
   "use strict";
 
   var DURCHLAUF_MS = 4400;   // voller Durchlauf im Leerlauf
   var PAUSE_MS = 5000;       // Ruhe zwischen zwei Durchläufen
-  var SCROLL_WEG = 1500;     // so viele Pixel Scrollen ergeben einen vollen Durchlauf
-  var SCROLL_RUHE_MS = 900;  // danach läuft ein angefangener Durchlauf von selbst zu Ende
+  var SCROLL_WEG = 1300;     // so viele Pixel Scrollen ergeben einen vollen Durchlauf
+  var SCROLL_RUHE_MS = 1100; // danach läuft ein angefangener Durchlauf von selbst zu Ende (oder die Büste gleitet hinaus)
   var HIN = 0.44, ZURUECK = 0.56; // Phasen: 0..HIN Foto->Agent, bis ZURUECK Agent, danach Agent->Foto
   var UEBERBLENDEN_MS = 6000; // nur bei reduzierter Bewegung
 
@@ -104,25 +107,31 @@
     return true;
   }
 
-  // Visier: dasselbe Gitter, dichter, auf eine weich auslaufende Ellipse begrenzt
+  // Visier: dasselbe Gitter, dichter, begrenzt auf das Visier des Agentenbilds. `visier` ist
+  // ein geladenes Maskenbild (Alpha = Visier) oder [cx, cy, rx, ry] für eine weiche Ellipse.
   function zeichneVisier(canvas, visier) {
     if (!zeichneGitter(canvas, 10, 42, 0.8)) return false;
     var b = canvas.clientWidth, h = canvas.clientHeight;
     var ctx = canvas.getContext("2d");
     ctx.shadowBlur = 0;
     ctx.globalCompositeOperation = "destination-in";
-    ctx.save();
-    ctx.translate(visier[0] * b, visier[1] * h);
-    ctx.scale(visier[2] * b, visier[3] * h);
-    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-    g.addColorStop(0, "rgba(0,0,0,1)");
-    g.addColorStop(0.72, "rgba(0,0,0,.95)");
-    g.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(0, 0, 1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    if (visier && visier.width) {
+      ctx.drawImage(visier, 0, 0, b, h);
+    } else {
+      var v = visier || [0.5, 0.42, 0.2, 0.21];
+      ctx.save();
+      ctx.translate(v[0] * b, v[1] * h);
+      ctx.scale(v[2] * b, v[3] * h);
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, "rgba(0,0,0,1)");
+      g.addColorStop(0.72, "rgba(0,0,0,.95)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     ctx.globalCompositeOperation = "source-over";
     return true;
   }
@@ -132,12 +141,15 @@
     if (!K || !K.personen || !K.personen.length) return;
     var slots = Array.prototype.slice.call(el.querySelectorAll(".bueste-foto"));
     var agentBild = el.querySelector(".bueste-agentbild");
+    var licht = el.querySelector(".bueste-licht");
     var gitter = el.querySelector(".bueste-gitter");
     var visierCanvas = el.querySelector(".bueste-visier");
     var ruhig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var wahl = null, slot = 0, agentSchluessel = "", bereit = false, geladen = false, auftrag = 0;
+    var wahl = null, slot = 0, agentSchluessel = "", visierMaske = null;
+    var bereit = false, geladen = false, auftrag = 0, gast = false;
     var phase = 0, modus = "ruhe", sichtbar = false, gehalten = false;
-    var raf = 0, timer = 0, scrollTimer = 0, zuletzt = 0, letztesY = 0, gezeichnet = false;
+    var raf = 0, timer = 0, scrollTimer = 0, zuletzt = 0, gezeichnet = false;
+    var lagen = new WeakMap(); // letzte Scrolllage je scrollendem Element
 
     function ansichtenVon(p) { return Object.keys(p.ansichten); }
     function zufaellig(liste) { return liste[Math.floor(Math.random() * liste.length)]; }
@@ -158,23 +170,23 @@
     function laden(src) {
       return new Promise(function (fertig) {
         var bild = new Image();
-        bild.onload = bild.onerror = function () { fertig(); };
+        bild.onload = function () { fertig(bild); };
+        bild.onerror = function () { fertig(null); };
         bild.src = src;
       });
     }
 
-    function visierVon(schluessel) { return (K.agenten[schluessel] || {}).visier || [0.5, 0.42, 0.2, 0.21]; }
-
-    // Foto und Agentenbild der Wahl laden, dann erst zeigen (kein leerer Rahmen beim Wechsel).
+    // Foto und Agentenbild der Wahl laden, dann erst zeigen (kein leeres Feld beim Wechsel).
     // Der Agent ist beim Wechsel verdeckt (Phase 0), sein Bild kann also hart getauscht werden.
     function zeige(neu) {
       var nr = ++auftrag;
       var agent = K.agenten[neu.ansicht] || K.agenten.frontal;
       var foto = K.ordner + neu.person.ansichten[neu.ansicht];
       var agentSrc = K.ordner + agent.bild;
+      var maske = typeof agent.visier === "string" ? laden(K.ordner + agent.visier) : Promise.resolve(agent.visier);
       bereit = false;
       wahl = neu;
-      return Promise.all([laden(foto), laden(agentSrc)]).then(function () {
+      return Promise.all([laden(foto), laden(agentSrc), maske]).then(function (teile) {
         if (nr !== auftrag) return;
         slot = 1 - slot;
         slots[slot].src = foto;
@@ -183,10 +195,13 @@
         if (agentBild.getAttribute("src") !== agentSrc) agentBild.src = agentSrc;
         var a = agent.ausschnitt || {};
         agentBild.style.setProperty("transform", "translate(" + (a.x || 0) + "%, " + (a.y || 0) + "%) scale(" + (a.massstab || 1) + ")");
-        if (agentSchluessel !== neu.ansicht) {
-          agentSchluessel = neu.ansicht;
-          if (gezeichnet) zeichneVisier(visierCanvas, visierVon(agentSchluessel));
-        }
+        // Kante und Eiskristalle nur über der Figur: Maske = Umriss von Foto und Agent zusammen
+        var umriss = 'url("' + foto + '"), url("' + agentSrc + '")';
+        licht.style.setProperty("-webkit-mask-image", umriss);
+        licht.style.setProperty("mask-image", umriss);
+        visierMaske = teile[2];
+        agentSchluessel = neu.ansicht;
+        if (gezeichnet) zeichneVisier(visierCanvas, visierMaske);
         el.setAttribute("data-person", neu.person.id);
         el.setAttribute("data-ansicht", neu.ansicht);
         bereit = true;
@@ -194,19 +209,22 @@
       });
     }
 
-    // Phase 0..1 in CSS-Variablen übersetzen
+    // Phase 0..1 in CSS-Variablen übersetzen. Über der Kante steht im Hinweg der Agent, im
+    // Rückweg das Foto; das jeweils andere Bild ist dort weggeschnitten (beide sind freigestellt).
     function male() {
-      var oben = 0, unten = 1, linie = 0, kante = 0, zustand = "foto";
+      var oben = 0, unten = 1, fOben = 0, fUnten = 0, linie = 0, kante = 0, zustand = "foto";
       if (phase > 0 && phase < HIN) {
-        linie = weich(phase / HIN); unten = 1 - linie; zustand = "scan";
+        linie = weich(phase / HIN); unten = 1 - linie; fOben = linie; zustand = "scan";
       } else if (phase >= HIN && phase <= ZURUECK) {
-        unten = 0; zustand = "agent";
+        unten = 0; fOben = 1; zustand = "agent";
       } else if (phase > ZURUECK && phase < 1) {
-        linie = weich((phase - ZURUECK) / (1 - ZURUECK)); oben = linie; unten = 0; zustand = "scan";
+        linie = weich((phase - ZURUECK) / (1 - ZURUECK)); oben = linie; unten = 0; fUnten = 1 - linie; zustand = "scan";
       }
       if (zustand === "scan") kante = Math.min(1, linie * 9, (1 - linie) * 9);
       el.style.setProperty("--oben", (oben * 100).toFixed(2) + "%");
       el.style.setProperty("--unten", (unten * 100).toFixed(2) + "%");
+      el.style.setProperty("--f-oben", (fOben * 100).toFixed(2) + "%");
+      el.style.setProperty("--f-unten", (fUnten * 100).toFixed(2) + "%");
       el.style.setProperty("--scan", (linie * 100).toFixed(2) + "%");
       el.style.setProperty("--kante", kante.toFixed(3));
       el.setAttribute("data-zustand", zustand);
@@ -214,8 +232,21 @@
 
     function zeichne() {
       var ok = zeichneGitter(gitter, 8, 7, 1);
-      ok = zeichneVisier(visierCanvas, visierVon(agentSchluessel)) && ok;
+      ok = zeichneVisier(visierCanvas, visierMaske) && ok;
       gezeichnet = ok;
+    }
+
+    // Zwei Arten zu stehen, per CSS-Variable --bueste-modus (Breite des freien Rands):
+    // "rand" = steht dauerhaft im freien Seitenrand; "gast" = kein Platz neben dem Inhalt,
+    // die Büste schaut nur beim Scrollen halb herein und steht am Seitenende ganz da.
+    function amEnde() {
+      var s = document.scrollingElement || document.documentElement;
+      return s.scrollTop + window.innerHeight >= s.scrollHeight - 90;
+    }
+    function lage() {
+      gast = window.getComputedStyle(el).getPropertyValue("--bueste-modus").trim() === "gast";
+      if (!gast) { el.classList.remove("herein"); el.classList.remove("ganz"); return; }
+      el.classList.toggle("ganz", amEnde());
     }
 
     function abschluss() {
@@ -251,21 +282,38 @@
       raf = requestAnimationFrame(schritt);
     }
 
-    function beimScrollen() {
-      // Lage der Büste im Fenster statt scrollY: gilt auch, wenn ein innerer Bereich scrollt
-      var y = el.getBoundingClientRect().top, weg = Math.abs(y - letztesY);
-      letztesY = y;
-      if (!sichtbar || gehalten || ruhig || !weg || !bereit) return;
+    // Jedes Scrollen der Seite (hinauf oder hinunter) schiebt den Scan um den Scrollweg weiter.
+    function beimScrollen(e) {
+      var ziel = e.target === document ? (document.scrollingElement || document.documentElement) : e.target;
+      if (!ziel || ziel.nodeType !== 1) return;
+      var y = ziel.scrollTop, alt = lagen.get(ziel);
+      lagen.set(ziel, y);
+      if (alt === undefined) return;
+      var weg = Math.abs(y - alt);
+      if (!weg || gehalten || !el.offsetWidth) return; // offsetWidth 0 = ausgeblendet (Dialog offen)
+      if (gast) el.classList.toggle("ganz", amEnde());
+      if (ruhig) return;
+      if (gast) el.classList.add("herein");
+      if (!geladen && !auftrag) zeige(wahl);
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(nachScrollen, SCROLL_RUHE_MS);
+      if (!bereit) return;
       clearTimeout(timer);
       cancelAnimationFrame(raf);
       modus = "scroll";
       phase += weg / SCROLL_WEG;
       if (phase >= 1) { phase = 0; zeige(waehle()); }
       male();
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(function () {
-        if (phase > 0) { modus = "auto"; laufe(); } else { modus = "ruhe"; planeLauf(PAUSE_MS); }
-      }, SCROLL_RUHE_MS);
+    }
+
+    function nachScrollen() {
+      if (gast && !amEnde()) {
+        // nichts verdecken, sobald die Seite ruht: wieder hinausgleiten, Stand des Scans bleibt
+        el.classList.remove("herein");
+        modus = "ruhe";
+        return;
+      }
+      if (phase > 0) { modus = "auto"; laufe(); } else { modus = "ruhe"; planeLauf(PAUSE_MS); }
     }
 
     // Reduzierte Bewegung: Foto <-> Agent langsam überblenden, Wechsel der Person beim Foto
@@ -281,21 +329,20 @@
       }, UEBERBLENDEN_MS);
     }
 
-    function anhalten() {
-      cancelAnimationFrame(raf);
-      clearTimeout(timer);
-      clearTimeout(scrollTimer);
-    }
-
     function sichtbarkeit(ist) {
+      var vorher = sichtbar;
       sichtbar = ist && !document.hidden;
       el.classList.toggle("sichtbar", sichtbar);
-      anhalten();
-      if (!sichtbar) return;
-      if (!geladen && !auftrag) zeige(wahl); // Bilder erst holen, wenn die Büste in den Blick kommt
-      if (!gezeichnet) zeichne();
-      letztesY = el.getBoundingClientRect().top;
+      if (sichtbar) {
+        if (!geladen && !auftrag) zeige(wahl); // Bilder erst holen, wenn die Büste in den Blick kommt
+        if (!gezeichnet) zeichne();
+      }
+      if (sichtbar === vorher) return;
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      if (!sichtbar || gehalten) return;
       if (ruhig) { ueberblenden(); return; }
+      if (modus === "scroll") return; // nachScrollen() übernimmt
       if (phase > 0) { modus = "auto"; laufe(); } else { planeLauf(1400); }
     }
 
@@ -303,6 +350,10 @@
     wahl = waehle();
     agentSchluessel = wahl.ansicht;
     male();
+    lage();
+    // Ausgangslage der Seite merken, damit schon das erste Scrollen zählt
+    var seite = document.scrollingElement || document.documentElement;
+    lagen.set(seite, seite.scrollTop);
 
     var imBild = false;
     if ("IntersectionObserver" in window) {
@@ -315,6 +366,11 @@
     }
     document.addEventListener("visibilitychange", function () { sichtbarkeit(imBild); });
     document.addEventListener("scroll", beimScrollen, { passive: true, capture: true });
+    var nachGroesse = 0;
+    window.addEventListener("resize", function () {
+      clearTimeout(nachGroesse);
+      nachGroesse = setTimeout(lage, 150);
+    });
     if ("ResizeObserver" in window) {
       var groesse = 0;
       new ResizeObserver(function () {
@@ -328,11 +384,14 @@
     el.scanBueste = {
       halte: function (p, personId, ansicht) {
         gehalten = true;
-        anhalten();
+        cancelAnimationFrame(raf);
+        clearTimeout(timer);
+        clearTimeout(scrollTimer);
+        el.classList.add("gehalten");
         el.classList.remove("zeigt-agent");
-        if (!gezeichnet) zeichne();
         phase = Math.max(0, Math.min(1, p));
         function fertig() {
+          zeichne();
           if (ruhig) {
             el.classList.toggle("zeigt-agent", phase >= HIN && phase <= ZURUECK);
             el.setAttribute("data-zustand", el.classList.contains("zeigt-agent") ? "agent" : "foto");
@@ -345,9 +404,19 @@
         if (geladen && neu.person === wahl.person && neu.ansicht === wahl.ansicht) { fertig(); return Promise.resolve(); }
         return zeige(neu).then(fertig);
       },
-      weiter: function () { gehalten = false; sichtbarkeit(imBild); },
+      weiter: function () {
+        gehalten = false;
+        el.classList.remove("gehalten");
+        lage();
+        var war = sichtbar;
+        sichtbar = false;
+        sichtbarkeit(war || imBild);
+      },
       stand: function () {
-        return { phase: phase, person: wahl.person.id, ansicht: wahl.ansicht, modus: modus, sichtbar: sichtbar, ruhig: ruhig, bereit: bereit };
+        return {
+          phase: phase, person: wahl.person.id, ansicht: wahl.ansicht, modus: modus, sichtbar: sichtbar,
+          ruhig: ruhig, bereit: bereit, gast: gast, linie: el.style.getPropertyValue("--scan")
+        };
       }
     };
   }
