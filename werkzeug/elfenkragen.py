@@ -38,6 +38,13 @@ VARIANTEN = {
                    "small golden jingle bells on the collar points, real wool, visible knit stitches, natural fabric folds and shadows, {licht}, "
                    "dark navy studio background, photorealistic, 85mm portrait photo"),
     },
+    # Fassung nach dem gewählten Bild der Linksansicht: dunkelgrüner Strick, rote Rippenblende am Hals, goldene Zackenkante
+    "elfband": {
+        "farbe": (24, 62, 44), "saum": "band",
+        "prompt": ("photo of a teenage boy wearing a dark forest green knit sweater, the neckline is a wide red ribbed knit collar band "
+                   "trimmed with a fine golden yellow zigzag edge, christmas elf sweater, real wool, visible knit stitches, natural fabric folds and shadows, "
+                   "{licht}, dark navy studio background, photorealistic, 85mm portrait photo"),
+    },
 }
 FEIN = "macro photo of real chunky wool knitwear, ribbed turtleneck, individual knit stitches and yarn fibres, natural shadows, {licht}, photorealistic"
 NEGATIV = ("cartoon, illustration, costume, plastic, felt, 3d render, text, watermark, logo, deformed, extra limbs, hands, necklace, "
@@ -65,7 +72,17 @@ def vorbereiten(K, arbeit, ansicht, variante):
     strick = Image.fromarray(np.clip(strick * rippen, 0, 255).astype("uint8")).filter(ImageFilter.GaussianBlur(1.0))
     formzone = Image.fromarray(np.minimum(np.asarray(form), np.asarray(unten)))
     skizze = Image.composite(strick, skizze, formzone.filter(ImageFilter.GaussianBlur(2)))
-    if v["saum"]:   # Zackenkragen andeuten: Dreiecke entlang der Schulterlinie
+    if v["saum"] == "band":   # rote Blende um den Halsansatz, darunter eine goldene Zackenlinie
+        d = ImageDraw.Draw(skizze)
+        oben = [tuple(p) for p in q["skizze"] if p[1] < min(pp[1] for pp in q["skizze"]) + 110]
+        oben.sort()
+        band = oben + [(x, y + 62) for x, y in reversed(oben)]
+        d.polygon(band, fill=(170, 28, 30))
+        zack = []
+        for i, (x, y) in enumerate(oben):
+            zack.append((x, y + 62 + (10 if i % 2 else 0)))
+        d.line(zack, fill=(222, 180, 80), width=6)
+    elif v["saum"]:   # Zackenkragen andeuten: Dreiecke entlang der Schulterlinie
         d = ImageDraw.Draw(skizze)
         ys = [p[1] for p in q["skizze"]]
         y0 = min(ys) + 70

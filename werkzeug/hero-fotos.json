@@ -1,8 +1,7 @@
 {
-  "hinweis": "Konfiguration für werkzeug/hero-fotos.py. quellen: echte Fotos (nur gelesen), Messpunkte in Quellpixeln; kinnlinie in Leinwandpixeln (1600 x 1170), darunter liegt die Kragenzone. ziel: Lage des Kopfs auf der Leinwand. rechts ist die gespiegelte Linksansicht.",
+  "hinweis": "Konfiguration für werkzeug/hero-fotos.py. quellen: echte Fotos (nur gelesen), Messpunkte in Quellpixeln; kinnlinie in Leinwandpixeln (1600 x 1170), darunter liegt die Kragenzone. ziel: Lage des Kopfs auf der Leinwand. rechts ist die gespiegelte Linksansicht. quellen.frontal ist kein eigenes Foto: werkzeug/frontal-ableiten.py dreht den Kopf des Linksfotos über die Tiefenkarte zur Kamera (winkel in Grad).",
   "grund": "#061419",
   "ziel_ordner": "images/hero",
-  "exo_ordner": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/exo",
   "breiten": [
     1600,
     1000,
@@ -102,139 +101,128 @@
       "korn": 1.5
     },
     "frontal": {
-      "datei": "C:/Users/frank/Downloads/IMG_5044.HEIC",
-      "ausschnitt": [
-        1000,
-        500,
-        1935,
-        1900
-      ],
-      "scheitel_y": 735,
-      "kinn_y": 1208,
-      "kopf_x": 1658,
+      "abgeleitet_von": "links",
+      "winkel": 22,
+      "tiefe": 330,
+      "licht": "soft natural daylight from a window on the left, sharp photo",
+      "weich": 0.0,
+      "korn": 1.5,
       "kinnlinie": [
         [
           0,
-          772
+          820
         ],
         [
-          236,
-          772
+          190,
+          820
         ],
         [
-          262,
-          800
+          215,
+          845
         ],
         [
-          270,
-          848
+          250,
+          880
         ],
         [
-          302,
-          900
+          295,
+          905
         ],
         [
-          350,
-          936
+          345,
+          922
         ],
         [
           400,
-          946
+          925
         ],
         [
-          450,
-          936
+          455,
+          920
         ],
         [
-          498,
-          900
+          520,
+          905
         ],
         [
-          530,
-          848
+          570,
+          885
         ],
         [
-          546,
-          778
+          605,
+          850
         ],
         [
-          575,
-          758
+          625,
+          815
+        ],
+        [
+          660,
+          800
         ],
         [
           1600,
-          758
+          800
         ]
       ],
       "skizze": [
         [
-          280,
-          878
+          250,
+          890
         ],
         [
-          304,
-          908
+          295,
+          915
         ],
         [
-          350,
-          944
+          345,
+          932
         ],
         [
           400,
-          954
+          935
         ],
         [
-          450,
-          944
-        ],
-        [
-          496,
-          908
+          455,
+          930
         ],
         [
           520,
-          878
+          915
         ],
         [
-          560,
-          885
+          570,
+          895
         ],
         [
-          585,
-          965
+          610,
+          870
         ],
         [
-          760,
-          1060
+          640,
+          960
         ],
         [
-          860,
+          800,
+          1050
+        ],
+        [
+          900,
           1170
         ],
         [
-          -60,
+          -40,
           1170
         ],
         [
-          40,
+          60,
           1060
         ],
         [
-          215,
-          965
-        ],
-        [
-          240,
-          885
+          230,
+          960
         ]
-      ],
-      "licht": "dim warm indoor evening light, slightly soft phone photo",
-      "weich": 1.6,
-      "korn": 4.0,
-      "aufbereitung": {
-        "gamma": 0.88,
-        "schaerfen": 0.5
-      }
+      ]
     }
   },
   "ziel": {
@@ -242,48 +230,60 @@
       "scheitel_y": 327,
       "kinn_y": 921,
       "kopf_x": 411,
-      "auge_y": 620,
-      "schulter_y": 1040
+      "auge_y": 625,
+      "schulter_y": 1040,
+      "augen_dx": [
+        156,
+        9
+      ]
     },
     "frontal": {
       "scheitel_y": 327,
-      "kinn_y": 921,
-      "kopf_x": 400,
-      "auge_y": 690,
-      "schulter_y": 1040
+      "kinn_y": 915,
+      "kopf_x": 365,
+      "auge_y": 612,
+      "schulter_y": 1040,
+      "augen_dx": [
+        95,
+        90
+      ]
     },
     "rechts": {
       "gespiegelt_von": "links",
       "scheitel_y": 327,
       "kinn_y": 921,
       "kopf_x": 404,
-      "auge_y": 620,
-      "schulter_y": 1040
+      "auge_y": 625,
+      "schulter_y": 1040,
+      "augen_dx": [
+        9,
+        156
+      ]
     }
   },
   "exo": {
     "links": {
       "bild": "referenzhelm-portraet-links",
-      "feinjustage": {
-        "dx": 0,
-        "dy": 0,
-        "skala": 1
+      "ausrichtung": {
+        "dx": -0.0023,
+        "dy": 0.043,
+        "skala": 1.0242
       }
     },
     "frontal": {
       "bild": "referenzhelm-portraet-frontal",
-      "feinjustage": {
-        "dx": 0,
-        "dy": 0,
-        "skala": 1
+      "ausrichtung": {
+        "dx": -0.0409,
+        "dy": -0.002,
+        "skala": 1.1243
       }
     },
     "rechts": {
       "bild": "referenzhelm-portraet-rechts",
-      "feinjustage": {
-        "dx": 0,
-        "dy": 0,
-        "skala": 1
+      "ausrichtung": {
+        "dx": -0.0733,
+        "dy": 0.0049,
+        "skala": 0.9517
       }
     }
   },
@@ -310,8 +310,73 @@
     },
     "mobil": {
       "x": 0.5,
-      "y": 0.54,
-      "kopf": 0.36
+      "y": 0.56,
+      "kopf": 0.3
+    }
+  },
+  "ersatz_frontal_echt": {
+    "hinweis": "Nicht verwendet. Einziges echtes Frontalfoto in brauchbarer Größe (28.12.2023), dunkel und unscharf, Blick nach unten. Zum Einsetzen: als quellen.frontal eintragen.",
+    "datei": "C:/Users/frank/Downloads/IMG_5044.HEIC",
+    "ausschnitt": [
+      1000,
+      500,
+      1935,
+      1900
+    ],
+    "scheitel_y": 735,
+    "kinn_y": 1208,
+    "kopf_x": 1658,
+    "aufbereitung": {
+      "gamma": 0.88,
+      "schaerfen": 0.5
+    },
+    "haut_band": 60
+  },
+  "kragen": {
+    "hinweis": "Gewählte Bilder aus werkzeug/elfenkragen.py (als <ansicht>-kragen.png in den Arbeitsordner kopieren)",
+    "links": "links-elf-4101.png (Variante elf, Seed 4101)",
+    "frontal": "frontal-elfband-6102.png (Variante elfband, Seed 6102)",
+    "rechts": "gespiegelte Linksansicht"
+  },
+  "rand_links_px": 300,
+  "exo_bau": {
+    "hinweis": "Stufe exo: Helmbilder des for42-Funnels (nur gelesen) plus lokal gemalte Mützen. links_px bezieht sich auf das links um rand_links_px erweiterte Bild.",
+    "funnel": "C:/Users/frank/Projekte/funnel-for42",
+    "kopfraum_px": 270,
+    "muetzen": {
+      "links": {
+        "bild": "C:/Users/frank/Projekte/bild-lokal/ausgabe/muetze2-links-bommel-rechts/bild-1182398565.png",
+        "links_px": 307,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          16,
+          24
+        ]
+      },
+      "frontal": {
+        "bild": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/muetze/muetze-frontal/bild-7301.png",
+        "links_px": 167,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          13,
+          22
+        ]
+      },
+      "rechts": {
+        "bild": "C:/Users/frank/AppData/Local/Temp/claude/ff8808b762f2684a/7c7167d4-63f2-4d2b-beb5-b6ac1320cddd/scratchpad/fietje-hero/arbeit/muetze/muetze-rechts/bild-7301.png",
+        "links_px": 176,
+        "breite_px": 950,
+        "hoehe_px": 1170,
+        "fuellfarbe": [
+          0,
+          17,
+          25
+        ]
+      }
     }
   }
 }
