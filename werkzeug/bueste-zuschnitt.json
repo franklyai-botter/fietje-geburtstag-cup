@@ -1,0 +1,11 @@
+{
+  "hinweis": "Ankerpunkte von Hand gemessen (Pixel im Quellbild). Das Foto bleibt lokal, es geht an keinen Dienst.",
+  "bilder": [
+    {
+      "quelle": "images/advent/tuer-09.jpg",
+      "ziel": "images/bueste/fietje.webp",
+      "auge_links": [335, 458], "auge_rechts": [548, 448],
+      "groesse": 1.1, "dx": -40
+    }
+  ]
+}

@@ -291,8 +291,21 @@
                 <div class="advent-boden" aria-hidden="true">
                     <svg class="advent-schneehuegel" focusable="false"><use href="#schneehuegel"></use></svg>
                     <svg class="advent-geschenk" focusable="false"><use href="#geschenk"></use></svg>
-                    <svg class="advent-weihnachtsmann" focusable="false"><use href="#weihnachtsmann-eck"></use></svg>
                 </div>
+
+                <!-- Scan-Büste in der Ecke: Fietjes Foto wird zum Weihnachts-KI-Agenten und zurück (scan-bueste.js) -->
+                <figure class="bueste" data-scan-bueste data-visier="0.5 0.42 0.2 0.21">
+                    <div class="bueste-rahmen" aria-hidden="true">
+                        <img class="bueste-foto aktiv" data-person="fietje" src="images/bueste/fietje.webp" alt="" width="600" height="720" loading="lazy" decoding="async">
+                        <div class="bueste-agent">
+                            <img src="images/bueste/weihnachts-agent.webp" alt="" width="600" height="720" loading="lazy" decoding="async">
+                            <canvas class="bueste-visier"></canvas>
+                        </div>
+                        <canvas class="bueste-gitter"></canvas>
+                        <div class="bueste-kante"></div>
+                    </div>
+                    <figcaption>KI-generiert</figcaption>
+                </figure>
             </div>
 
             <!-- Derselbe Live-Chat wie auf der Chat-Seite; advent.js hängt ihn hier ein, solange der Kalender offen ist -->
@@ -377,6 +390,7 @@
     <script src="game.js"></script>
     <script src="app.js"></script>
     <script src="advent.js"></script>
+    <script src="scan-bueste.js" defer></script>
     <script src="ausgaben.js"></script>
 </body>
 </html>

@@ -1324,7 +1324,8 @@ canvas {
     position: relative;
     overflow: hidden;
     border-radius: 26px;
-    padding: 84px 44px 120px;
+    /* unten Platz für die Scan-Büste, damit sie kein Türchen verdeckt */
+    padding: 84px 44px 272px;
     border: 1px solid rgba(232, 196, 106, 0.7);
     background:
         radial-gradient(ellipse at 50% -10%, rgba(200, 16, 46, 0.42) 0%, transparent 58%),
@@ -1655,12 +1656,149 @@ canvas {
     transform: rotate(-7deg);
 }
 
-.advent-weihnachtsmann {
+/* Scan-Büste in der rechten Ecke (scan-bueste.js): Foto unten, Agent darüber und per clip-path
+   freigelegt. Das Skript setzt nur --oben/--unten (Ausschnitt des Agenten), --scan (Lage der
+   Kante) und --kante (Sichtbarkeit von Kante und Eiskristall-Gitter). */
+.bueste {
+    --oben: 0%;
+    --unten: 100%;
+    --scan: 0%;
+    --kante: 0;
     position: absolute;
+    right: 26px;
+    bottom: 20px;
+    z-index: 3;
+    width: 176px;
+    margin: 0;
+    pointer-events: none;
+}
+
+.bueste-rahmen {
+    position: relative;
+    aspect-ratio: 5 / 6;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #120709;
+    /* wie die Türchen: dunkle Fläche, doppelter Goldrahmen */
+    border: 1.5px solid #e8c46a;
+    box-shadow: 0 0 14px rgba(232, 196, 106, 0.35), 0 14px 28px rgba(0, 0, 0, 0.55);
+}
+
+.bueste-rahmen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: 10px;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 74%, rgba(18, 7, 9, 0.8) 100%);
+    box-shadow: inset 0 0 0 3px rgba(18, 7, 9, 0.9), inset 0 0 0 4px rgba(255, 243, 196, 0.6);
+}
+
+.bueste-rahmen img,
+.bueste-rahmen canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.bueste-foto {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+.bueste-foto.aktiv {
+    opacity: 1;
+}
+
+.bueste-agent {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    -webkit-clip-path: inset(var(--oben) 0 var(--unten) 0);
+    clip-path: inset(var(--oben) 0 var(--unten) 0);
+}
+
+.bueste-visier {
+    mix-blend-mode: screen;
+    animation: bueste-funkeln 3.4s ease-in-out infinite;
+}
+
+.bueste:not(.sichtbar) .bueste-visier {
+    animation-play-state: paused;
+}
+
+/* Eiskristalle nur knapp über der Scankante */
+.bueste-gitter {
+    z-index: 2;
+    opacity: var(--kante);
+    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--scan) - 26%), #000 calc(var(--scan) - 3%), #000 var(--scan), transparent calc(var(--scan) + 0.4%));
+    mask-image: linear-gradient(to bottom, transparent calc(var(--scan) - 26%), #000 calc(var(--scan) - 3%), #000 var(--scan), transparent calc(var(--scan) + 0.4%));
+}
+
+.bueste-kante {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--scan);
+    z-index: 3;
+    height: 2px;
+    margin-top: -1px;
+    opacity: var(--kante);
+    background: linear-gradient(90deg, rgba(223, 248, 255, 0), #dff8ff 12%, #fff 50%, #dff8ff 88%, rgba(223, 248, 255, 0));
+    box-shadow: 0 0 6px 1px rgba(150, 228, 255, 0.95), 0 0 20px 5px rgba(80, 190, 255, 0.55);
+}
+
+.bueste-kante::before {
+    content: "";
+    position: absolute;
+    left: 0;
     right: 0;
     bottom: 0;
-    width: 150px;
-    height: 150px;
+    height: 40px;
+    background: linear-gradient(to top, rgba(140, 225, 255, 0.34), rgba(140, 225, 255, 0));
+}
+
+/* Hinweis nach Art. 50 KI-Verordnung; dunkle Plakette, weil er auf dem Schneehügel liegt */
+.bueste figcaption {
+    width: fit-content;
+    margin: 5px 0 0 auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(18, 7, 9, 0.82);
+    font-size: 10.5px;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+    color: #fff3c4;
+}
+
+@keyframes bueste-funkeln {
+    0%, 100% { opacity: 0.72; }
+    50% { opacity: 1; }
+}
+
+/* Weniger Bewegung: keine Kante, der Agent blendet langsam ein und aus */
+.bueste.ruhig .bueste-agent {
+    -webkit-clip-path: none;
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 2.4s ease;
+}
+
+.bueste.ruhig.zeigt-agent .bueste-agent {
+    opacity: 1;
+}
+
+.bueste.ruhig .bueste-kante,
+.bueste.ruhig .bueste-gitter {
+    display: none;
+}
+
+.bueste.ruhig .bueste-visier {
+    animation: none;
 }
 
 /* Hinweis bei verschlossenem Türchen */
@@ -1958,7 +2096,7 @@ canvas {
 /* Handy zuerst gedacht: 4 Spalten x 6 Reihen, nichts läuft seitlich heraus */
 @media (max-width: 768px) {
     .advent-rahmen {
-        padding: 78px 12px 92px;
+        padding: 78px 12px 190px;
         border-radius: 20px;
     }
 
@@ -2040,9 +2178,10 @@ canvas {
         height: 40px;
     }
 
-    .advent-weihnachtsmann {
-        width: 96px;
-        height: 96px;
+    .bueste {
+        right: 14px;
+        bottom: 12px;
+        width: 116px;
     }
 
     .advent-modal {
