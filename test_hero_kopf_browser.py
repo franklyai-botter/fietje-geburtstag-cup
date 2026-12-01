@@ -1,5 +1,5 @@
 # Browser-Test Hero-Header (hero-kopf.js, kern/hero): python -m http.server 8000 starten, dann python test_hero_kopf_browser.py
-# Verhaltensprobe am echten Header: Mausspur, Blick links/frontal/rechts, Leerlauf-Scan, Umwandlung beim Scrollen,
+# Verhaltensprobe am echten Header: Mausspur, Blick links/rechts (gleich oft), Leerlauf-Scan, Umwandlung beim Scrollen,
 # Kalender darunter erreichbar und klickbar, 390 px, ohne WebGL und mit reduzierter Bewegung das Standbild.
 # Bilder gehen nach argv[1] (sonst Temp). Braucht playwright und Pillow. Exit 1 bei Fehlern.
 import io, os, sys, tempfile
@@ -56,22 +56,23 @@ with sync_playwright() as p:
     if modus == "gl":
         # Foto und Helm sind verschiedene Bilder, je Ansicht (Zustände über die Test-Schnittstelle des Kerns festgehalten)
         bilder = {}
-        for ansicht in ("frontal", "links", "rechts"):
+        for ansicht in ("links", "rechts"):
             halte(pg, f"{{auto:false, zeitHalt:true, ansicht:'{ansicht}', band:[-9,-9]}}", 3500)
             bilder[ansicht] = kopf_ausschnitt(pg)
             pg.screenshot(path=f"{OUT}/kopf_desktop_foto_{ansicht}.png")
             check(pg.evaluate(f"{K}.dataset.ansicht") == ansicht, f"desktop: Ansicht {ansicht} gezeigt")
-        # Grundansicht (frontal) und links zeigen dasselbe echte Foto (keine eigene Frontansicht), rechts ist sein Spiegelbild
-        check(unterschied(bilder["frontal"], bilder["links"]) < 0.02 and unterschied(bilder["links"], bilder["rechts"]) > 0.08, "desktop: Grundansicht = Linksfoto, rechts zeigt ein anderes Bild")
-        halte(pg, "{auto:false, zeitHalt:true, ansicht:'frontal', band:[-9,-9], kraft:1}", 3500)
-        exo = kopf_ausschnitt(pg); pg.screenshot(path=f"{OUT}/kopf_desktop_helm_frontal.png")
-        check(unterschied(bilder["frontal"], exo) > 0.2, f"desktop: Helm ersetzt das Foto ({unterschied(bilder['frontal'], exo):.2f})")
-        halte(pg, "{auto:false, zeitHalt:true, ansicht:'frontal', band:[-9,-9]}", 3500)
+        # zwei Ansichten: das echte Foto und sein Spiegelbild; eine Frontansicht gibt es nicht
+        check(unterschied(bilder["links"], bilder["rechts"]) > 0.08, "desktop: links und rechts zeigen verschiedene Bilder")
+        check(pg.evaluate(f"{K}.dataset.ansicht") in ("links", "rechts"), "desktop: keine Frontansicht im Spiel")
+        halte(pg, "{auto:false, zeitHalt:true, ansicht:'links', band:[-9,-9], kraft:1}", 3500)
+        exo = kopf_ausschnitt(pg); pg.screenshot(path=f"{OUT}/kopf_desktop_helm_links.png")
+        check(unterschied(bilder["links"], exo) > 0.2, f"desktop: Helm ersetzt das Foto ({unterschied(bilder['links'], exo):.2f})")
+        halte(pg, "{auto:false, zeitHalt:true, ansicht:'links', band:[-9,-9]}", 3500)
         ruhe = kopf_ausschnitt(pg)
 
         # Mausspur: echte Zeigerbewegung quer übers Gesicht legt den Helm frei (Ansicht festgehalten, Leerlauf aus,
         # damit nur die Spur das Bild ändert). Die Spur verblasst nach etwa einer Sekunde, deshalb der beste von drei Zügen.
-        pg.evaluate(f"{K}.heroKopf.test({{auto:false, ansicht:'frontal', band:[-9,-9]}})"); pg.wait_for_timeout(600)
+        pg.evaluate(f"{K}.heroKopf.test({{auto:false, ansicht:'links', band:[-9,-9]}})"); pg.wait_for_timeout(600)
         still = unterschied(ruhe, kopf_ausschnitt(pg))   # ohne Zeiger ändert sich nichts: Vergleichswert
         groesste = 0.0
         for zug in range(3):
@@ -87,13 +88,19 @@ with sync_playwright() as p:
         check(groesste > 0.004 and groesste > 4 * still, f"desktop: Mausspur legt den Helm frei ({groesste:.3f}, in Ruhe {still:.4f})")
         pg.evaluate(f"{K}.heroKopf.test()")
 
-        # Blick folgt der Maus: rechts, links, zurück zur Mitte
-        for x, soll in ((1380, "rechts"), (60, "links"), (720, "frontal")):
+        # Blick folgt der Maus: rechte Fensterhälfte -> rechts, linke -> links, um die Mitte bleibt er (Hysterese)
+        for x, soll in ((1380, "rechts"), (60, "links"), (1000, "rechts"), (740, "rechts"), (700, "rechts"), (600, "links"), (740, "links")):
             pg.mouse.move(x, 430, steps=6)
             try:
-                pg.wait_for_function(f"{K}.dataset.ansicht === '{soll}'", timeout=12000); ok = True
+                pg.wait_for_function(f"{K}.blick.jetzt === '{soll}' && {K}.dataset.ansicht === '{soll}'", timeout=15000); ok = True
             except Exception: ok = False
             check(ok, f"desktop: Maus bei x={x} -> Blick {soll}")
+        # Leerlauf-Folge: 200 Züge, links und rechts etwa gleich oft, nie dreimal dieselbe in Folge
+        zuege = pg.evaluate(f"(() => {{ const b = {K}.blick, alt = b.folge; b.folge = []; const z = Array.from({{length: 200}}, () => b.ziehe()); b.folge = alt; return z; }})()")
+        links = zuege.count("links")
+        laengste = max(len(t) for t in "".join("L" if z == "links" else "R" for z in zuege).replace("LR", "L R").replace("RL", "R L").split())
+        check(80 <= links <= 120 and set(zuege) == {"links", "rechts"}, f"desktop: Leerlauf-Folge ausgeglichen ({links} links, {200 - links} rechts von 200)")
+        check(laengste <= 2, f"desktop: nie mehr als zweimal dieselbe Ansicht in Folge (längste Folge {laengste})")
 
         # Leerlauf: ohne Eingabe läuft ein Scan-Band über das Porträt (erstes nach 6 s)
         pg.mouse.move(720, 880); pg.wait_for_timeout(1800)

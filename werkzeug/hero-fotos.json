@@ -23,85 +23,6 @@
       "kinnlinie": [
         [
           0,
-          1098
-        ],
-        [
-          340,
-          1098
-        ],
-        [
-          352,
-          1128
-        ],
-        [
-          400,
-          1092
-        ],
-        [
-          450,
-          1048
-        ],
-        [
-          500,
-          1008
-        ],
-        [
-          550,
-          974
-        ],
-        [
-          600,
-          942
-        ],
-        [
-          650,
-          925
-        ],
-        [
-          1600,
-          925
-        ]
-      ],
-      "skizze": [
-        [
-          292,
-          962
-        ],
-        [
-          610,
-          887
-        ],
-        [
-          690,
-          1000
-        ],
-        [
-          900,
-          1100
-        ],
-        [
-          960,
-          1170
-        ],
-        [
-          40,
-          1170
-        ],
-        [
-          140,
-          1085
-        ],
-        [
-          265,
-          1025
-        ]
-      ],
-      "licht": "soft natural daylight from a window on the left, sharp photo",
-      "weich": 0.0,
-      "korn": 1.5,
-      "kinnlinie_alt_unter_dem_kinn": [
-        [
-          0,
           880
         ],
         [
@@ -141,7 +62,87 @@
           860
         ]
       ],
-      "nur_in_figur": true
+      "skizze": [
+        [
+          292,
+          962
+        ],
+        [
+          610,
+          887
+        ],
+        [
+          690,
+          1000
+        ],
+        [
+          900,
+          1100
+        ],
+        [
+          960,
+          1170
+        ],
+        [
+          40,
+          1170
+        ],
+        [
+          140,
+          1085
+        ],
+        [
+          265,
+          1025
+        ]
+      ],
+      "licht": "soft natural daylight from a window on the left, sharp photo",
+      "weich": 0.0,
+      "korn": 1.5,
+      "nur_in_figur": true,
+      "kinnlinie_kragen_des_trikots": [
+        [
+          0,
+          1098
+        ],
+        [
+          340,
+          1098
+        ],
+        [
+          352,
+          1128
+        ],
+        [
+          400,
+          1092
+        ],
+        [
+          450,
+          1048
+        ],
+        [
+          500,
+          1008
+        ],
+        [
+          550,
+          974
+        ],
+        [
+          600,
+          942
+        ],
+        [
+          650,
+          925
+        ],
+        [
+          1600,
+          925
+        ]
+      ],
+      "hinweis_zone": "Roter Rollkragen (Frank 01.12.2026): Zone ab knapp unter dem Kinn, aber nur innerhalb der Figur (nur_in_figur). Der Rollkragen bedeckt den Hals, Kopf und Umriss bleiben das Foto. kinnlinie_kragen_des_trikots war die Zone der grünen Fassung (nur das Trikot)."
     },
     "frontal": {
       "abgeleitet_von": "links",
@@ -371,10 +372,11 @@
     "haut_band": 60
   },
   "kragen": {
-    "hinweis": "Gewähltes Bild aus werkzeug/elfenkragen.py (als links-kragen.png in den Arbeitsordner kopieren). Gestrickt wird nur der Stoff, der im Foto schon da ist (nur_in_figur); Kopf, Hals und Umriss bleiben das Foto.",
-    "links": "links-elfband-9101.png (Variante elfband, Seed 9101)",
+    "hinweis": "Gewähltes Bild aus werkzeug/elfenkragen.py (als links-kragen.png in den Arbeitsordner kopieren). Roter Strick-Rollkragen (Frank 01.12.2026), gemalt nur innerhalb der Figur ab knapp unter dem Kinn; Kopf, Haare und Umriss bleiben das Foto.",
+    "links": "links-schlicht-9501.png (Variante schlicht, Seed 9501; erzeugt 9500 bis 9502)",
     "rechts": "gespiegelte Linksansicht",
-    "frontal": "keine eigene Ansicht"
+    "frontal": "keine eigene Ansicht",
+    "vorher": "links-elfband-9101.png (dunkelgrüner Elfenstrick nur auf dem Trikot), abgelöst"
   },
   "rand_links_px": 300,
   "exo_bau": {
