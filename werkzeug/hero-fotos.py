@@ -279,8 +279,7 @@ def exo(K, arbeit):
 def fertig(K, arbeit):
     ziel = Path(K["ziel_ordner"])
     ziel.mkdir(parents=True, exist_ok=True)
-    for alt in ziel.glob("*.webp"):   # alte Breiten nicht liegen lassen
-        alt.unlink()
+    vorhanden = set(ziel.glob("*.webp"))   # alte Bilder erst am Ende entfernen: bricht der Lauf ab, bleibt der alte Stand ganz
     grund = np.array(hex_rgb(K["grund"]), np.float32)
     PL = K["rand_links_px"]
     BA = B + PL
@@ -370,6 +369,9 @@ def fertig(K, arbeit):
            "bilder": register}
     with open(ziel / "figuren.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump(aus, f, ensure_ascii=False, indent=1)
+    for alt in vorhanden:
+        if not any(alt.name.startswith(n + "-") for n in register):
+            alt.unlink()
     print(f"{len(register)} Bilder, {sum(os.path.getsize(ziel / d) for d in os.listdir(ziel)) // 1024} KB in {ziel}")
 
 
