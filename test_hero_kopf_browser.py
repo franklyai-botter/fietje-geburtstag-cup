@@ -54,6 +54,9 @@ with sync_playwright() as p:
     check(geo["ki"] == "KI-generiert", "desktop: Hinweis KI-generiert am Header")
     check(not geo["ueberlauf"], "desktop: kein horizontaler Überlauf")
     if modus == "gl":
+        # Das Netz mit Eiskristallen läuft hinter der freigestellten Figur und würde die Bildvergleiche unten verrauschen:
+        # für die Messungen anhalten (es bleibt als Standbild stehen).
+        pg.evaluate("window.adventNetze && window.adventNetze.forEach(n => n.stop())")
         # Foto und Helm sind verschiedene Bilder, je Ansicht (Zustände über die Test-Schnittstelle des Kerns festgehalten)
         bilder = {}
         for ansicht in ("links", "rechts"):
