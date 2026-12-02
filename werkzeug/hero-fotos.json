@@ -99,7 +99,7 @@
       "licht": "soft natural daylight from a window on the left, sharp photo",
       "weich": 0.0,
       "korn": 1.5,
-      "nur_in_figur": true,
+      "nur_in_figur": false,
       "kinnlinie_kragen_des_trikots": [
         [
           0,
@@ -142,7 +142,43 @@
           925
         ]
       ],
-      "hinweis_zone": "Roter Rollkragen (Frank 01.12.2026): Zone ab knapp unter dem Kinn, aber nur innerhalb der Figur (nur_in_figur). Der Rollkragen bedeckt den Hals, Kopf und Umriss bleiben das Foto. kinnlinie_kragen_des_trikots war die Zone der grünen Fassung (nur das Trikot)."
+      "hinweis_zone": "Grüner Pullover mit hohem rotem Rippen-Rollkragen (Wahl Frank): Zone ab knapp unter dem Kinn, Schultern werden mitgemalt (nur_in_figur aus). rolli = Fläche des Kragens in der Skizze, rolli_fuss = Zackenlinie an seinem Fuß.",
+      "rolli": [
+        [
+          285,
+          958
+        ],
+        [
+          615,
+          880
+        ],
+        [
+          668,
+          985
+        ],
+        [
+          300,
+          1085
+        ]
+      ],
+      "rolli_fuss": [
+        [
+          300,
+          1085
+        ],
+        [
+          420,
+          1058
+        ],
+        [
+          540,
+          1025
+        ],
+        [
+          668,
+          985
+        ]
+      ]
     },
     "frontal": {
       "abgeleitet_von": "links",
@@ -372,11 +408,14 @@
     "haut_band": 60
   },
   "kragen": {
-    "hinweis": "Gewähltes Bild aus werkzeug/elfenkragen.py (als links-kragen.png in den Arbeitsordner kopieren). Roter Strick-Rollkragen (Frank 01.12.2026), gemalt nur innerhalb der Figur ab knapp unter dem Kinn; Kopf, Haare und Umriss bleiben das Foto.",
-    "links": "links-schlicht-9501.png (Variante schlicht, Seed 9501; erzeugt 9500 bis 9502)",
+    "hinweis": "Gewähltes Bild aus werkzeug/elfenkragen.py (als links-kragen.png in den Arbeitsordner kopieren). Dunkelgrüner Strickpullover mit hohem rotem Rippen-Rollkragen und goldener Kante (Wahl Frank 02.12.2026); Zone ab knapp unter dem Kinn, Schultern mitgemalt.",
+    "links": "links-elfrolli-9701.png (Variante elfrolli, Seed 9701; erzeugt 9700 bis 9703)",
     "rechts": "gespiegelte Linksansicht",
     "frontal": "keine eigene Ansicht",
-    "vorher": "links-elfband-9101.png (dunkelgrüner Elfenstrick nur auf dem Trikot), abgelöst"
+    "abgeloest": [
+      "links-schlicht-9501.png (ganz roter Rollkragen nur innerhalb der Figur: Hals wirkte hart abgeschnitten)",
+      "links-elfband-9101.png (grüner Elfenstrick nur auf dem Trikot)"
+    ]
   },
   "rand_links_px": 300,
   "exo_bau": {

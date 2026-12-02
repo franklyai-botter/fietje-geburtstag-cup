@@ -34,10 +34,10 @@ Körper; danach der Helm im Winkel dieses Fotos.
 
 | Ansicht | Herkunft |
 |---|---|
-| links | **echtes Foto**, `IMG_5997.jpg` (dasselbe Bild wie `images/advent/tuer-09.jpg`), freigestellt. Kopf, Haare und Umriss sind Pixel für Pixel das Foto |
+| links | **echtes Foto**, `IMG_5997.jpg` (dasselbe Bild wie `images/advent/tuer-09.jpg`), freigestellt. Kopf und Haare sind Pixel für Pixel das Foto |
 | rechts | dasselbe echte Foto, **gespiegelt** |
 | frontal | **keine eigene Ansicht.** `ziel.frontal` zeigt in `figuren.json` mit `"wie": "links"` auf das Bildpaar der Linksansicht; `hero-kopf.js` nimmt es heraus, gezeigt werden nur links und rechts |
-| Kleidung | **KI-erzeugt, lokal:** roter Strick-Rollkragen, gemalt nur innerhalb des Umrisses der Figur ab knapp unter dem Kinn (`nur_in_figur`); er bedeckt Hals und Trikot |
+| Hals, Kragen, Schultern | **KI-erzeugt, lokal:** dunkelgrüner Strickpullover mit hohem rotem Rippen-Rollkragen, gemalt ab knapp unter dem Kinn |
 | Helm mit Mütze | KI-erzeugt (Referenzhelm der for42-/NN-Seiten, Mütze lokal gemalt) |
 
 Verworfen (Frank, 01.12.2026): die aus dem Linksfoto abgeleitete Frontansicht
@@ -63,7 +63,7 @@ alten Bilder mit neuen Werten mischen.
 
 ```bash
 python -I werkzeug/hero-fotos.py basis werkzeug/hero-fotos.json <arbeit>          # freistellen, in die Bildgeometrie setzen
-<bild-lokal>/.venv/Scripts/python.exe werkzeug/elfenkragen.py werkzeug/hero-fotos.json <arbeit> --ansicht links --variante schlicht --anzahl 3
+<bild-lokal>/.venv/Scripts/python.exe werkzeug/elfenkragen.py werkzeug/hero-fotos.json <arbeit> --ansicht links --variante elfrolli --anzahl 4
 #   gewähltes Bild je Ansicht nach <arbeit>/<ansicht>-kragen.png kopieren (Wahl steht in hero-fotos.json, "kragen")
 #   Helm drehen, Mütze und Schal: siehe Abschnitt „Helme im Winkel des Fotos“
 python -I werkzeug/hero-fotos.py exo werkzeug/hero-fotos.json <arbeit>            # Helmbilder mit Mütze, links erweitert
@@ -88,20 +88,20 @@ Vor jedem GPU-Lauf `nvidia-smi` ansehen: nur ein Lauf zugleich (8 GB).
 - Handy: `platz.mobil.kopf` = 0,185. Größer passt die Mütze samt Bommel nicht in 390 px Breite
   (der Bommel hängt je nach Ansicht links oder rechts).
 
-## Roter Strick-Rollkragen
+## Pullover: grün mit hohem rotem Rippen-Rollkragen
 
 `werkzeug/elfenkragen.py`, Muster `bild-lokal/muetze.py`: Farbskizze, Inpainting mit Stärke 0,86,
-zweiter Durchgang mit 0,32 für die Maschen, danach Körnung ans Foto angeglichen. Mit
-`quellen.links.nur_in_figur` ist die Maske der Schnitt aus Zone und Figur: gemalt wird nur
-innerhalb des Umrisses, den das Foto schon hat.
+zweiter Durchgang mit 0,32 für die Maschen, danach Körnung ans Foto angeglichen.
 
-Eingebaut (Wahl Frank, 01.12.2026): roter Strick-Rollkragen, Variante `schlicht`, Seed 9501 aus
-drei Varianten (9500 bis 9502). Die Zone beginnt knapp unter dem Kinn (`kinnlinie`); der
-Rollkragen bedeckt also den Hals. Kopf, Haare und Umriss bleiben das Foto.
+Eingebaut (Wahl Frank, 02.12.2026): dunkelgrüner Strickpullover mit hohem rotem Rippen-Rollkragen
+und goldener Kante am Kragenfuß, Variante `elfrolli`, Seed 9701 aus vier Varianten (9700 bis
+9703). Die Zone beginnt knapp unter dem Kinn (`kinnlinie`), der Kragen umschließt den Hals, die
+Schultern sind mitgemalt (`nur_in_figur` aus). Kopf und Haare bleiben das Foto; Hals, Kragen und
+Schultern sind erzeugt.
 
-Abgelöst: dunkelgrüner Elfenstrick nur auf dem Trikot (Variante `elfband`, Seed 9101; Zone
-`kinnlinie_kragen_des_trikots`, der Hals blieb dort sichtbar). Verworfen: Fassungen mit neu
-gemalten Schultern außerhalb des Umrisses.
+Abgelöst: ganz roter Rollkragen nur innerhalb des Umrisses (Seed 9501; der Hals wirkte in der
+gespiegelten Ansicht hart abgeschnitten, weil der Umriss des Fotos dort keine Schultern hat) und
+grüner Elfenstrick nur auf dem Trikot (Seed 9101).
 
 ## Blick: links und rechts gleich oft
 

@@ -45,10 +45,19 @@ VARIANTEN = {
                    "trimmed with a fine golden yellow zigzag edge, christmas elf sweater, real wool, visible knit stitches, natural fabric folds and shadows, "
                    "{licht}, dark navy studio background, photorealistic, 85mm portrait photo"),
     },
+    # Wahl Frank 01.12.2026 (Bild mit grünem Pullover und rotem Kragen): derselbe Stil, aber der rote Rippenkragen ist ein
+    # hoher Rollkragen, der den Hals bis knapp unter das Kinn umschließt; goldene Zackenkante am Fuß des Kragens.
+    "elfrolli": {
+        "farbe": (24, 62, 44), "saum": "rolli",
+        "prompt": ("photo of a teenage boy wearing a dark forest green chunky knit sweater with a tall bright red ribbed turtleneck collar, "
+                   "the red roll neck covers the whole neck and sits snugly right under the chin and jaw, the base of the red collar is trimmed "
+                   "with a fine golden yellow zigzag edge, christmas elf sweater, real wool, visible knit stitches, soft shadow under the chin, "
+                   "natural shoulders, natural fabric folds, {licht}, dark navy studio background, photorealistic, 85mm portrait photo"),
+    },
 }
 FEIN = "macro photo of real chunky wool knitwear, ribbed turtleneck, individual knit stitches and yarn fibres, natural shadows, {licht}, photorealistic"
 NEGATIV = ("cartoon, illustration, costume, plastic, felt, 3d render, text, watermark, logo, deformed, extra limbs, hands, necklace, "
-           "skin, bare neck, bare shoulders, lowres, oversaturated")
+           "skin, bare neck, bare shoulders, visible neck, gap between chin and collar, v-neck, crew neck, lowres, oversaturated")
 
 
 def vorbereiten(K, arbeit, ansicht, variante):
@@ -88,6 +97,22 @@ def vorbereiten(K, arbeit, ansicht, variante):
         ld.polygon(linie + [(x, y + 58) for x, y in reversed(linie)], fill=(170, 28, 30))
         ld.line([(x, y + 58 + (9 if i % 2 else 0)) for i, (x, y) in enumerate(linie)], fill=(222, 180, 80), width=6)
         skizze = Image.composite(lage, skizze, formzone.filter(ImageFilter.GaussianBlur(1.5)))
+    elif v["saum"] == "rolli":   # hoher roter Rippenkragen um den Hals (q["rolli"]), goldene Zackenlinie an seinem Fuß (q["rolli_fuss"])
+        lage = Image.new("RGB", basis.size)
+        rot = np.clip(np.array((176, 26, 30))[None, None, :] * (1 + 0.13 * np.sin(np.arange(basis.width) / 3.2))[None, :, None] * np.ones((basis.height, 1, 1)), 0, 255).astype("uint8")
+        lage = Image.fromarray(rot)
+        kragenform = Image.new("L", basis.size, 0)
+        ImageDraw.Draw(kragenform).polygon([tuple(p) for p in q["rolli"]], fill=255)
+        kragenform = Image.fromarray(np.minimum(np.asarray(kragenform), np.asarray(unten)))
+        skizze = Image.composite(lage, skizze, kragenform.filter(ImageFilter.GaussianBlur(1.5)))
+        fuss = [tuple(p) for p in q["rolli_fuss"]]
+        zack = []
+        for (x0, y0), (x1, y1) in zip(fuss, fuss[1:]):
+            n = max(2, int(abs(x1 - x0) / 16))
+            for i in range(n):
+                t = i / n
+                zack.append((x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + (9 if i % 2 else 0)))
+        ImageDraw.Draw(skizze).line(zack + [fuss[-1]], fill=(222, 180, 80), width=6)
     elif v["saum"] == "band":   # rote Blende um den Halsansatz, darunter eine goldene Zackenlinie
         d = ImageDraw.Draw(skizze)
         oben = [tuple(p) for p in q["skizze"] if p[1] < min(pp[1] for pp in q["skizze"]) + 110]
